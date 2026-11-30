@@ -95,7 +95,7 @@ import java.io.File
 import java.text.DateFormat
 import java.util.Date
 
-private val LIMIT_PRESETS = listOf(10, 20, 50, 100, 200, 300, 500, 1000, 2000)
+private val LIMIT_PRESETS = listOf(10, 20, 50, 100, 200, 300, 500, 1000, 2000, 4000, 5000)
 
 /** One-tap sizes for the most common upload rules: format plus an optional minimum and a maximum. */
 internal data class SizePreset(val label: Int, val format: ExportFormat, val minKb: Int?, val maxKb: Int)
