@@ -2,6 +2,7 @@ package io.github.hyunjunghoon.docscan.ads
 
 import android.app.Activity
 import android.content.Context
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -15,6 +16,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.google.ads.mediation.admob.AdMobAdapter
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
@@ -40,7 +42,12 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 object Ads {
     private const val MIN_INTERSTITIAL_GAP_MS = 120_000L
+    // Wait this long for the Play age answer before starting ads with the default settings.
+    private const val AGE_WAIT_MS = 5_000L
     private val started = AtomicBoolean(false)
+    private val ageKnown = AtomicBoolean(false)
+    @Volatile private var band = AgeBand.ADULT_OR_UNKNOWN
+    private var pendingContext: Context? = null
     private val main = Handler(Looper.getMainLooper())
     private val _ready = MutableStateFlow(false)
     val ready: StateFlow<Boolean> = _ready
@@ -77,15 +84,54 @@ object Ads {
             info.privacyOptionsRequirementStatus == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
     }
 
-    // General audiences only: keeps sexual, mature and suggestive ads out of every request.
-    internal fun requestConfiguration(): RequestConfiguration =
-        RequestConfiguration.Builder()
+    // General audiences only for everyone (stricter than the T limit asked for teens).
+    // Under 13: child-directed. 13 to 17: under the age of consent. Both get non-personalized ads.
+    internal fun requestConfiguration(band: AgeBand = AgeBand.ADULT_OR_UNKNOWN): RequestConfiguration {
+        val builder = RequestConfiguration.Builder()
             .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G)
-            .build()
+        when (band) {
+            AgeBand.UNDER_13 ->
+                builder.setTagForChildDirectedTreatment(RequestConfiguration.TAG_FOR_CHILD_DIRECTED_TREATMENT_TRUE)
+            AgeBand.TEEN ->
+                builder.setTagForUnderAgeOfConsent(RequestConfiguration.TAG_FOR_UNDER_AGE_OF_CONSENT_TRUE)
+            AgeBand.ADULT_OR_UNKNOWN -> Unit
+        }
+        return builder.build()
+    }
+
+    internal fun adRequest(band: AgeBand = this.band): AdRequest {
+        val builder = AdRequest.Builder()
+        if (band != AgeBand.ADULT_OR_UNKNOWN) {
+            builder.addNetworkExtrasBundle(AdMobAdapter::class.java, Bundle().apply { putString("npa", "1") })
+        }
+        return builder.build()
+    }
+
+    /** Called once with the Play age band (or ADULT_OR_UNKNOWN when there is no answer). */
+    fun onAgeBand(band: AgeBand) {
+        this.band = band
+        MobileAds.setRequestConfiguration(requestConfiguration(band))
+        if (ageKnown.compareAndSet(false, true)) launchPending()
+    }
 
     private fun start(context: Context) {
         if (!started.compareAndSet(false, true)) return
-        MobileAds.setRequestConfiguration(requestConfiguration())
+        if (ageKnown.get()) {
+            launch(context.applicationContext)
+        } else {
+            pendingContext = context.applicationContext
+            main.postDelayed({ launchPending() }, AGE_WAIT_MS)
+        }
+    }
+
+    private fun launchPending() {
+        val context = pendingContext ?: return
+        pendingContext = null
+        launch(context)
+    }
+
+    private fun launch(context: Context) {
+        MobileAds.setRequestConfiguration(requestConfiguration(band))
         Thread {
             MobileAds.initialize(context) {
                 main.post {
@@ -102,7 +148,7 @@ object Ads {
         InterstitialAd.load(
             context,
             BuildConfig.AD_INTERSTITIAL_ID,
-            AdRequest.Builder().build(),
+            adRequest(),
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) {
                     interstitial = ad
@@ -149,7 +195,7 @@ fun BannerAd(modifier: Modifier = Modifier) {
         AdView(context).apply {
             setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, widthDp))
             adUnitId = BuildConfig.AD_BANNER_ID
-            loadAd(AdRequest.Builder().build())
+            loadAd(Ads.adRequest())
         }
     }
     DisposableEffect(adView) { onDispose { adView.destroy() } }
