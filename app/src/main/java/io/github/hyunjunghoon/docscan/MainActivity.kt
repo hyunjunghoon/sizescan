@@ -12,6 +12,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.hyunjunghoon.docscan.ads.Ads
+import io.github.hyunjunghoon.docscan.ads.AgeSignals
 import io.github.hyunjunghoon.docscan.ui.AppRoot
 import io.github.hyunjunghoon.docscan.ui.AppTheme
 import io.github.hyunjunghoon.docscan.ui.isDark
@@ -22,6 +23,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Ask Play for the age range once per app start; it only changes ad settings.
+        AgeSignals.request(this) { band -> Ads.onAgeBand(band) }
         Ads.gatherConsent(this)
         // Only on a fresh start: after rotation or process death the files were already imported.
         if (savedInstanceState == null) importShared(intent)

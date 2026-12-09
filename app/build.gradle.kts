@@ -109,6 +109,8 @@ dependencies {
     implementation("com.google.android.gms:play-services-ads:24.4.0")
     implementation("com.google.android.ump:user-messaging-platform:3.2.0")
     implementation("com.google.android.play:review:2.0.2")
+    // Play Age Signals: age range only adjusts ad settings (child-directed / under age of consent).
+    implementation("com.google.android.play:age-signals:0.0.6")
 
     testImplementation("junit:junit:4.13.2")
     // Store screenshots rendered on the JVM (Robolectric + Roborazzi), no emulator needed.
