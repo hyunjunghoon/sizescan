@@ -19,7 +19,7 @@ import java.io.File
 /** Smallest common phone width with long German labels: every action must stay on screen. */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35], qualifiers = "de-w320dp-h568dp-mdpi")
-class SmallScreenTest {
+open class SmallScreenTest {
     @get:Rule
     val compose = createComposeRule()
 
@@ -97,3 +97,22 @@ class SmallScreenTest {
         }
     }
 }
+
+/** Same checks with the 1.1.3 languages that have the longest labels, including right-to-left. */
+@Config(sdk = [35], qualifiers = "ru-w320dp-h568dp-mdpi")
+class SmallScreenRuTest : SmallScreenTest()
+
+@Config(sdk = [35], qualifiers = "ar-w320dp-h568dp-mdpi")
+class SmallScreenArTest : SmallScreenTest()
+
+@Config(sdk = [35], qualifiers = "ur-w320dp-h568dp-mdpi")
+class SmallScreenUrTest : SmallScreenTest()
+
+@Config(sdk = [35], qualifiers = "ne-w320dp-h568dp-mdpi")
+class SmallScreenNeTest : SmallScreenTest()
+
+@Config(sdk = [35], qualifiers = "bn-w320dp-h568dp-mdpi")
+class SmallScreenBnTest : SmallScreenTest()
+
+@Config(sdk = [35], qualifiers = "th-w320dp-h568dp-mdpi")
+class SmallScreenThTest : SmallScreenTest()

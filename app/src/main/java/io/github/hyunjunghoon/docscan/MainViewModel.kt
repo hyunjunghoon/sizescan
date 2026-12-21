@@ -227,7 +227,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Closes the result dialog. Returns true once, after the 3rd export, to ask for a rating. */
     fun closeExport(): Boolean {
         _export.value = ExportUi.Hidden
-        if (prefs.getInt(KEY_EXPORTS, 0) >= 3 && !prefs.getBoolean(KEY_REVIEW_ASKED, false)) {
+        if (prefs.getInt(KEY_EXPORTS, 0) >= REVIEW_AFTER_EXPORTS && !prefs.getBoolean(KEY_REVIEW_ASKED, false)) {
             prefs.edit().putBoolean(KEY_REVIEW_ASKED, true).apply()
             return true
         }
@@ -322,6 +322,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         private const val KEY_EXPORTS = "exports"
         private const val TAG = "SizeScan"
         private const val KEY_REVIEW_ASKED = "review_asked"
+
+        /** Ask for a Play review once, after the first file the user finished (1.1.3; was 3). */
+        internal const val REVIEW_AFTER_EXPORTS = 1
         private const val KEY_THEME = "theme"
         private const val KEY_HELP_SEEN = "help_seen"
     }

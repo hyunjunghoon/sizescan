@@ -33,7 +33,7 @@ android {
         versionCode = prop("VERSION_CODE")?.toInt() ?: error("VERSION_CODE missing in gradle.properties")
         versionName = prop("VERSION_NAME") ?: error("VERSION_NAME missing in gradle.properties")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        resourceConfigurations += listOf("en", "ko", "es", "pt-rBR", "hi", "in", "de", "fr", "ja")
+        resourceConfigurations += listOf("en", "ko", "es", "pt-rBR", "hi", "in", "de", "fr", "ja", "ar", "ru", "tr", "vi", "th", "bn", "ur", "ms", "ne")
     }
 
     signingConfigs {
