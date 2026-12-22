@@ -1,0 +1,96 @@
+<en-US>
+App screens now also in Tamil, Telugu, Marathi, Kannada, Malayalam, Gujarati, Persian, Swahili, Italian, Polish and Traditional Chinese.
+</en-US>
+<en-IN>
+App screens now also in Tamil, Telugu, Marathi, Kannada, Malayalam, Gujarati, Persian, Swahili, Italian, Polish and Traditional Chinese.
+</en-IN>
+<ko-KR>
+앱 화면에 타밀어, 텔루구어, 마라티어, 칸나다어, 말라얄람어, 구자라트어, 페르시아어, 스와힐리어, 이탈리아어, 폴란드어, 중국어(번체)를 추가했습니다.
+</ko-KR>
+<hi-IN>
+ऐप अब तमिल, तेलुगु, मराठी, कन्नड़, मलयालम, गुजराती, फ़ारसी, स्वाहिली, इतालवी, पोलिश और पारंपरिक चीनी में भी उपलब्ध है।
+</hi-IN>
+<id>
+Tampilan aplikasi kini juga tersedia dalam bahasa Tamil, Telugu, Marathi, Kannada, Malayalam, Gujarat, Persia, Swahili, Italia, Polandia, dan Tionghoa Tradisional.
+</id>
+<es-419>
+La app ahora también está en tamil, telugu, maratí, canarés, malayalam, guyaratí, persa, suajili, italiano, polaco y chino tradicional.
+</es-419>
+<es-ES>
+La app ahora también está en tamil, telugu, maratí, canarés, malayalam, guyaratí, persa, suajili, italiano, polaco y chino tradicional.
+</es-ES>
+<pt-BR>
+O app agora também está em tâmil, télugo, marati, canarês, malaiala, guzerate, persa, suaíli, italiano, polonês e chinês tradicional.
+</pt-BR>
+<fr-FR>
+L’application est maintenant aussi disponible en tamoul, télougou, marathi, kannada, malayalam, gujarati, persan, swahili, italien, polonais et chinois traditionnel.
+</fr-FR>
+<de-DE>
+Die App gibt es jetzt auch auf Tamil, Telugu, Marathi, Kannada, Malayalam, Gujarati, Persisch, Suaheli, Italienisch, Polnisch und traditionellem Chinesisch.
+</de-DE>
+<ja-JP>
+アプリの画面がタミル語、テルグ語、マラーティー語、カンナダ語、マラヤーラム語、グジャラート語、ペルシャ語、スワヒリ語、イタリア語、ポーランド語、中国語（繁体字）にも対応しました。
+</ja-JP>
+<ar>
+أصبحت واجهة التطبيق متوفرة الآن أيضًا بالتاميلية والتيلوغوية والماراثية والكانادية والمالايالامية والغوجاراتية والفارسية والسواحلية والإيطالية والبولندية والصينية التقليدية.
+</ar>
+<ru-RU>
+Интерфейс приложения теперь доступен также на тамильском, телугу, маратхи, каннада, малаялам, гуджарати, персидском, суахили, итальянском, польском и традиционном китайском.
+</ru-RU>
+<tr-TR>
+Uygulama artık Tamilce, Teluguca, Marathice, Kannadaca, Malayalamca, Güceratça, Farsça, Svahilice, İtalyanca, Lehçe ve Geleneksel Çince olarak da kullanılabilir.
+</tr-TR>
+<vi>
+Giao diện ứng dụng nay có thêm tiếng Tamil, Telugu, Marathi, Kannada, Malayalam, Gujarat, Ba Tư, Swahili, Ý, Ba Lan và tiếng Trung phồn thể.
+</vi>
+<th>
+หน้าจอแอปรองรับภาษาทมิฬ เตลูกู มราฐี กันนาดา มาลายาลัม คุชราต เปอร์เซีย สวาฮีลี อิตาลี โปแลนด์ และจีนตัวเต็มแล้ว
+</th>
+<bn-BD>
+অ্যাপের স্ক্রিন এখন তামিল, তেলুগু, মারাঠি, কন্নড়, মালয়ালম, গুজরাটি, ফারসি, সোয়াহিলি, ইতালীয়, পোলিশ ও প্রথাগত চীনা ভাষাতেও।
+</bn-BD>
+<ur>
+ایپ کی اسکرینیں اب تمل، تیلگو، مراٹھی، کنڑ، ملیالم، گجراتی، فارسی، سواحلی، اطالوی، پولش اور روایتی چینی میں بھی ہیں۔
+</ur>
+<ms>
+Skrin aplikasi kini juga dalam bahasa Tamil, Telugu, Marathi, Kannada, Malayalam, Gujarati, Parsi, Swahili, Itali, Poland dan Cina Tradisional.
+</ms>
+<fil>
+Nasa Tamil, Telugu, Marathi, Kannada, Malayalam, Gujarati, Persian, Swahili, Italian, Polish at Tradisyonal na Chinese na rin ang mga screen ng app.
+</fil>
+<ne-NP>
+एपका स्क्रिनहरू अब तमिल, तेलुगु, मराठी, कन्नड, मलयालम, गुजराती, फारसी, स्वाहिली, इटालियन, पोलिस र परम्परागत चिनियाँमा पनि छन्।
+</ne-NP>
+<ta-IN>
+ஆப் திரைகள் இப்போது தமிழிலும் உள்ளன. தெலுங்கு, மராத்தி, கன்னடம், மலையாளம், குஜராத்தி, பாரசீகம், சுவாஹிலி, இத்தாலியன், போலிஷ், பாரம்பரிய சீனம் ஆகிய மொழிகளும் சேர்க்கப்பட்டுள்ளன.
+</ta-IN>
+<te-IN>
+యాప్ స్క్రీన్‌లు ఇప్పుడు తెలుగులో కూడా ఉన్నాయి. తమిళం, మరాఠీ, కన్నడ, మలయాళం, గుజరాతీ, పర్షియన్, స్వాహిలి, ఇటాలియన్, పోలిష్, సాంప్రదాయ చైనీస్ భాషలు కూడా జోడించబడ్డాయి.
+</te-IN>
+<mr-IN>
+अ‍ॅपच्या स्क्रीन आता मराठीतही आहेत. तमिळ, तेलुगू, कन्नड, मल्याळम, गुजराती, फारसी, स्वाहिली, इटालियन, पोलिश आणि पारंपरिक चिनी भाषाही जोडल्या आहेत.
+</mr-IN>
+<kn-IN>
+ಆ್ಯಪ್ ಪರದೆಗಳು ಈಗ ಕನ್ನಡದಲ್ಲೂ ಇವೆ. ತಮಿಳು, ತೆಲುಗು, ಮರಾಠಿ, ಮಲಯಾಳಂ, ಗುಜರಾತಿ, ಪರ್ಷಿಯನ್, ಸ್ವಾಹಿಲಿ, ಇಟಾಲಿಯನ್, ಪೋಲಿಷ್ ಮತ್ತು ಸಾಂಪ್ರದಾಯಿಕ ಚೈನೀಸ್ ಭಾಷೆಗಳನ್ನೂ ಸೇರಿಸಲಾಗಿದೆ.
+</kn-IN>
+<ml-IN>
+ആപ്പ് സ്ക്രീനുകൾ ഇപ്പോൾ മലയാളത്തിലും ലഭ്യമാണ്. തമിഴ്, തെലുങ്ക്, മറാത്തി, കന്നഡ, ഗുജറാത്തി, പേർഷ്യൻ, സ്വാഹിലി, ഇറ്റാലിയൻ, പോളിഷ്, പരമ്പരാഗത ചൈനീസ് എന്നീ ഭാഷകളും ചേർത്തു.
+</ml-IN>
+<gu>
+ઍપની સ્ક્રીન હવે ગુજરાતીમાં પણ છે. તમિલ, તેલુગુ, મરાઠી, કન્નડ, મલયાલમ, ફારસી, સ્વાહિલી, ઇટાલિયન, પોલિશ અને પરંપરાગત ચીની ભાષાઓ પણ ઉમેરાઈ છે.
+</gu>
+<fa>
+صفحه‌های برنامه حالا به فارسی هم هستند. تامیلی، تلوگو، مراتی، کانادا، مالایالم، گجراتی، سواحیلی، ایتالیایی، لهستانی و چینی سنتی هم اضافه شدند.
+</fa>
+<sw>
+Skrini za programu sasa ziko pia kwa Kiswahili. Pia zimeongezwa Kitamil, Kitelugu, Kimarathi, Kikannada, Kimalayalam, Kigujarati, Kiajemi, Kiitaliano, Kipolandi na Kichina cha Jadi.
+</sw>
+<it-IT>
+Le schermate dell'app ora sono anche in italiano, oltre che in tamil, telugu, marathi, kannada, malayalam, gujarati, persiano, swahili, polacco e cinese tradizionale.
+</it-IT>
+<pl-PL>
+Ekrany aplikacji są teraz także po polsku oraz w językach: tamilskim, telugu, marathi, kannada, malajalam, gudżarati, perskim, suahili, włoskim i chińskim tradycyjnym.
+</pl-PL>
+<zh-TW>
+應用程式畫面現在也提供繁體中文，並新增坦米爾文、泰盧固文、馬拉地文、康納達文、馬拉雅拉姆文、古吉拉特文、波斯文、史瓦希里文、義大利文和波蘭文。
+</zh-TW>
