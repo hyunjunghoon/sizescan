@@ -116,3 +116,15 @@ class SmallScreenBnTest : SmallScreenTest()
 
 @Config(sdk = [35], qualifiers = "th-w320dp-h568dp-mdpi")
 class SmallScreenThTest : SmallScreenTest()
+
+@Config(sdk = [35], qualifiers = "ta-w320dp-h568dp-mdpi")
+class SmallScreenTaTest : SmallScreenTest()
+
+@Config(sdk = [35], qualifiers = "ml-w320dp-h568dp-mdpi")
+class SmallScreenMlTest : SmallScreenTest()
+
+@Config(sdk = [35], qualifiers = "te-w320dp-h568dp-mdpi")
+class SmallScreenTeTest : SmallScreenTest()
+
+@Config(sdk = [35], qualifiers = "fa-w320dp-h568dp-mdpi")
+class SmallScreenFaTest : SmallScreenTest()

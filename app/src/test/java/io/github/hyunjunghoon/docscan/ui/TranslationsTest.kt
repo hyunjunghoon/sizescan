@@ -25,7 +25,7 @@ class TranslationsTest {
     fun allLanguagesMatchEnglish() {
         val base = strings(File(res, "values/strings.xml"))
         val dirs = res.listFiles { f -> f.isDirectory && f.name.startsWith("values-") && File(f, "strings.xml").exists() }!!
-        assertTrue("expected 17 translations, found ${dirs.size}", dirs.size >= 17)
+        assertTrue("expected 28 translations, found ${dirs.size}", dirs.size >= 28)
         for (dir in dirs) {
             val tr = strings(File(dir, "strings.xml"))
             assertEquals("${dir.name}: missing or extra strings", base.keys, tr.keys)
