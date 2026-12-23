@@ -2,6 +2,7 @@ package io.github.hyunjunghoon.docscan.ui
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ApplicationProvider
@@ -11,6 +12,7 @@ import io.github.hyunjunghoon.docscan.data.Doc
 import io.github.hyunjunghoon.docscan.data.ExportFormat
 import io.github.hyunjunghoon.docscan.data.ExportResult
 import io.github.hyunjunghoon.docscan.data.PdfOutcome
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -41,8 +43,14 @@ open class SmallScreenTest {
         compose.setContent { AppTheme(dynamic = false) { ExportResultDialog(result, {}, {}, {}, onOpen = {}) } }
         compose.onNodeWithText(str(R.string.export_pdf_pictures)).assertExists()
         compose.onNodeWithText(formatSize(3_590_046), substring = true).assertExists()
-        listOf(R.string.action_open, R.string.action_save, R.string.action_share, R.string.close).forEach {
-            compose.onNodeWithText(str(it)).assertIsDisplayed()
+        val buttons = listOf(R.string.action_open, R.string.action_save, R.string.action_share, R.string.close).map {
+            compose.onNodeWithText(str(it)).assertIsDisplayed().getUnclippedBoundsInRoot()
+        }
+        // None of them may cover another one.
+        for (i in buttons.indices) for (k in 0 until i) {
+            val a = buttons[i]
+            val b = buttons[k]
+            assertTrue("$a $b", a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top)
         }
     }
 
@@ -93,7 +101,8 @@ open class SmallScreenTest {
         compose.onNodeWithText(formatSize(3_590_046), substring = true).assertExists()
         compose.onNodeWithText(str(R.string.presets_label)).assertExists()
         compose.onNodeWithText(str(R.string.preset_signature) + " 10–20 KB").assertExists()
-        compose.onNodeWithText(str(R.string.export_create)).assertExists()
+        // Visible without scrolling, or people don't find it.
+        compose.onNodeWithText(str(R.string.export_create)).assertIsDisplayed()
     }
 
     @Test

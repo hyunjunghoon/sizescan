@@ -68,6 +68,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -95,6 +96,9 @@ import io.github.hyunjunghoon.docscan.data.PdfOutcome
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
+
+/** Leaves room for long words like "hinzufügen" on 320dp-wide phones. */
+private val NARROW_BUTTON = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
 
 private val LIMIT_PRESETS = listOf(10, 20, 50, 100, 200, 300, 500, 1000, 2000, 4000, 5000)
 
@@ -301,7 +305,12 @@ fun DocScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Box(Modifier.weight(1f).fillMaxHeight()) {
-                    OutlinedButton(onClick = { addMenu = true }, enabled = !busy, modifier = Modifier.fillMaxSize().heightIn(min = 56.dp)) {
+                    OutlinedButton(
+                        onClick = { addMenu = true },
+                        enabled = !busy,
+                        modifier = Modifier.fillMaxSize().heightIn(min = 56.dp),
+                        contentPadding = NARROW_BUTTON,
+                    ) {
                         Icon(Icons.Filled.Add, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.action_add_pages), textAlign = TextAlign.Center)
@@ -324,7 +333,12 @@ fun DocScreen(
                         )
                     }
                 }
-                Button(onClick = onExport, enabled = !busy, modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 56.dp)) {
+                Button(
+                    onClick = onExport,
+                    enabled = !busy,
+                    modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 56.dp),
+                    contentPadding = NARROW_BUTTON,
+                ) {
                     Icon(Icons.Filled.IosShare, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.action_export), textAlign = TextAlign.Center)
@@ -464,10 +478,10 @@ fun ExportSheet(
     var minKb by rememberSaveable { mutableStateOf(initialMinKb?.takeIf { initialLimitKb != null }) }
     var customOpen by rememberSaveable { mutableStateOf(false) }
 
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
-            Modifier.verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp).padding(bottom = 24.dp).navigationBarsPadding(),
+            // The button below stays in view; only the choices scroll.
+            Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
         ) {
             Text(stringResource(R.string.export_title), style = MaterialTheme.typography.titleLarge)
             if (currentBytes != null) {
@@ -516,10 +530,12 @@ fun ExportSheet(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Spacer(Modifier.height(20.dp))
-            Button(onClick = { onCreate(format, limit, minKb) }, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-                Text(stringResource(R.string.export_create))
-            }
+        }
+        Button(
+            onClick = { onCreate(format, limit, minKb) },
+            modifier = Modifier.navigationBarsPadding().padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 16.dp).fillMaxWidth().height(52.dp),
+        ) {
+            Text(stringResource(R.string.export_create))
         }
     }
 
@@ -651,16 +667,17 @@ fun ExportResultDialog(
         },
         confirmButton = {
             // Wraps onto two lines on narrow screens or with long translations instead of squeezing the labels.
+            // All in one row: a separate dismiss button would be drawn over the second line.
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                TextButton(onClick = onClose) { Text(stringResource(R.string.close)) }
                 if (onOpen != null) TextButton(onClick = onOpen) { Text(stringResource(R.string.action_open)) }
                 OutlinedButton(onClick = onSave) { Text(stringResource(R.string.action_save)) }
                 Button(onClick = onShare) { Text(stringResource(R.string.action_share)) }
             }
         },
-        dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.close)) } },
     )
 }
 
