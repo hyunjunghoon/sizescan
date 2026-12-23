@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.provider.Settings
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -114,7 +115,15 @@ object Ads {
         if (ageKnown.compareAndSet(false, true)) launchPending()
     }
 
+    /**
+     * Google's own test devices (Play's pre-launch report, Firebase Test Lab) tap everything on the screen.
+     * No ads are requested there, so a robot can never click a real ad. Test Lab documents this setting.
+     */
+    internal fun isTestLab(context: Context): Boolean =
+        runCatching { Settings.System.getString(context.contentResolver, "firebase.test.lab") }.getOrNull() == "true"
+
     private fun start(context: Context) {
+        if (isTestLab(context)) return
         if (!started.compareAndSet(false, true)) return
         if (ageKnown.get()) {
             launch(context.applicationContext)

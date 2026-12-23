@@ -1,10 +1,15 @@
 package io.github.hyunjunghoon.docscan.ads
 
+import android.content.Context
+import android.provider.Settings
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.ads.mediation.admob.AdMobAdapter
 import com.google.android.gms.ads.RequestConfiguration
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -18,6 +23,15 @@ class AdsConfigTest {
             RequestConfiguration.MAX_AD_CONTENT_RATING_G,
             Ads.requestConfiguration().maxAdContentRating,
         )
+    }
+
+    /** Robots of the pre-launch report must not see real ads; people's phones are not affected. */
+    @Test
+    fun adsStayOffOnGoogleTestDevicesOnly() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        assertFalse(Ads.isTestLab(context))
+        Settings.System.putString(context.contentResolver, "firebase.test.lab", "true")
+        assertTrue(Ads.isTestLab(context))
     }
 
     @Test
