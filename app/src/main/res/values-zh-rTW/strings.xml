@@ -33,6 +33,11 @@
     <string name="export_working">正在最佳化第 %1$d 頁，共 %2$d 頁…</string>
     <string name="export_done_title">檔案已完成</string>
     <string name="export_size_with_limit">%1$s（限制 %2$s）</string>
+    <string name="export_current_size">目前大小：%1$s</string>
+    <string name="export_size_change">%1$s → %2$s</string>
+    <string name="export_pdf_unchanged">這個 PDF 已在限制內，因此未變更。</string>
+    <string name="export_pdf_text_kept">文字仍可選取和搜尋。</string>
+    <string name="export_pdf_pictures">為了達到這個大小，頁面已存成圖片，文字無法再選取。</string>
     <string name="export_not_reached">無法在保持清晰可讀的情況下壓到 %1$s 以下。請減少頁數或提高限制。</string>
     <string name="action_share">分享</string>
     <string name="action_save">儲存到裝置</string>

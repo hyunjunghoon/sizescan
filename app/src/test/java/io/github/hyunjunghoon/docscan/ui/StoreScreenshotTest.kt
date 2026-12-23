@@ -13,6 +13,7 @@ import com.github.takahirom.roborazzi.captureScreenRoboImage
 import io.github.hyunjunghoon.docscan.data.Doc
 import io.github.hyunjunghoon.docscan.data.ExportFormat
 import io.github.hyunjunghoon.docscan.data.ExportResult
+import io.github.hyunjunghoon.docscan.data.PdfOutcome
 import io.github.hyunjunghoon.docscan.data.ThumbCache
 import org.junit.Rule
 import org.junit.Test
@@ -100,7 +101,7 @@ class StoreScreenshotTest {
         compose.setContent {
             AppTheme(dynamic = false) {
                 DocScreen(d, SnackbarHostState(), {}, {}, {}, {}, {}, {}, {})
-                ExportSheet(ExportFormat.PDF, 100, null, {}, { _, _, _ -> })
+                ExportSheet(ExportFormat.PDF, 200, null, {}, { _, _, _ -> }, currentBytes = BEFORE)
             }
         }
         settle()
@@ -110,7 +111,7 @@ class StoreScreenshotTest {
     @Test
     fun result() {
         val d = docs()[0]
-        val r = ExportResult(listOf(File("Passport application.pdf")), 97_340, 100_000, true, ExportFormat.PDF)
+        val r = ExportResult(listOf(File("Application form.pdf")), AFTER, 200_000, true, ExportFormat.PDF, null, BEFORE, PdfOutcome.TEXT_KEPT)
         compose.setContent {
             AppTheme(dynamic = false) {
                 DocScreen(d, SnackbarHostState(), {}, {}, {}, {}, {}, {}, {})
@@ -136,5 +137,11 @@ class StoreScreenshotTest {
         }
         settle()
         captureScreenRoboImage("$out/en-IN_4_result_200kb.png")
+    }
+
+    private companion object {
+        // Measured: a 6-page form with photos (3,590,046 bytes) fitted under 200 KB with its text kept.
+        const val BEFORE = 3_590_046L
+        const val AFTER = 199_297L
     }
 }

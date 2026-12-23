@@ -33,6 +33,11 @@
     <string name="export_working">പേജ് %1$d / %2$d ഒപ്റ്റിമൈസ് ചെയ്യുന്നു…</string>
     <string name="export_done_title">ഫയൽ തയ്യാർ</string>
     <string name="export_size_with_limit">%1$s (പരിധി %2$s)</string>
+    <string name="export_current_size">നിലവിലെ വലുപ്പം: %1$s</string>
+    <string name="export_size_change">%1$s → %2$s</string>
+    <string name="export_pdf_unchanged">ഈ PDF ഇപ്പോൾത്തന്നെ പരിധിക്കുള്ളിലാണ്, അതിനാൽ മാറ്റം വരുത്തിയിട്ടില്ല.</string>
+    <string name="export_pdf_text_kept">ടെക്സ്റ്റ് ഇപ്പോഴും തിരഞ്ഞെടുക്കാനും തിരയാനും കഴിയും.</string>
+    <string name="export_pdf_pictures">ഈ വലുപ്പത്തിലെത്താൻ പേജുകൾ ചിത്രങ്ങളായി സേവ് ചെയ്തു. ടെക്സ്റ്റ് ഇനി തിരഞ്ഞെടുക്കാനാവില്ല.</string>
     <string name="export_not_reached">വായിക്കാവുന്ന നിലയിൽ നിലനിർത്തി %1$s-ൽ താഴെയാക്കാൻ കഴിഞ്ഞില്ല. കുറച്ച് പേജുകളോ വലിയ പരിധിയോ ശ്രമിക്കൂ.</string>
     <string name="action_share">ഷെയർ</string>
     <string name="action_save">ഉപകരണത്തിൽ സേവ് ചെയ്യുക</string>

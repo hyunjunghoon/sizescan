@@ -33,6 +33,11 @@
     <string name="export_working">Mengoptimalkan halaman %1$d dari %2$d…</string>
     <string name="export_done_title">File siap</string>
     <string name="export_size_with_limit">%1$s (batas %2$s)</string>
+    <string name="export_current_size">Ukuran saat ini: %1$s</string>
+    <string name="export_size_change">%1$s → %2$s</string>
+    <string name="export_pdf_unchanged">PDF ini sudah di bawah batas, jadi tidak diubah.</string>
+    <string name="export_pdf_text_kept">Teks masih bisa dipilih dan dicari.</string>
+    <string name="export_pdf_pictures">Agar mencapai ukuran ini, halaman disimpan sebagai gambar. Teks tidak bisa dipilih lagi.</string>
     <string name="export_not_reached">Tidak bisa di bawah %1$s tanpa membuatnya sulit dibaca. Coba lebih sedikit halaman atau batas yang lebih besar.</string>
     <string name="action_share">Bagikan</string>
     <string name="action_save">Simpan ke perangkat</string>

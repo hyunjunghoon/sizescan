@@ -70,7 +70,8 @@ fun AppRoot(vm: MainViewModel) {
         if (uris.isNotEmpty()) vm.importImages(uris, addTarget, fromScanner = false)
     }
     val pdfLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) vm.importPdf(uri, addTarget)
+        // From the home screen the PDF was picked to make it smaller, so ask for the size next.
+        if (uri != null) vm.importPdf(uri, addTarget, askSize = addTarget == null)
     }
     val savePdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
         uri?.let(vm::saveTo)
@@ -108,6 +109,17 @@ fun AppRoot(vm: MainViewModel) {
 
     var showExportSheet by rememberSaveable { mutableStateOf(false) }
     var showHelp by rememberSaveable { mutableStateOf(vm.helpPending) }
+    var photoPicked by rememberSaveable { mutableStateOf(false) }
+    val askSize by vm.askSize.collectAsStateWithLifecycle()
+    LaunchedEffect(askSize, doc?.id) {
+        if (askSize != null && askSize == doc?.id) {
+            // A file shared into a fresh install: the task comes first, the guide waits for the next start.
+            showHelp = false
+            photoPicked = doc?.source == null
+            showExportSheet = true
+            vm.askSizeShown()
+        }
+    }
     var showTheme by rememberSaveable { mutableStateOf(false) }
     val themeMode by vm.themeMode.collectAsStateWithLifecycle()
 
@@ -123,7 +135,7 @@ fun AppRoot(vm: MainViewModel) {
             onAddScan = { startScan(doc.id) },
             onAddPhotos = { pickPhotos(doc.id) },
             onAddPdf = { pickPdf(doc.id) },
-            onExport = { showExportSheet = true },
+            onExport = { photoPicked = false; showExportSheet = true },
             busy = busy,
             onRotatePage = { vm.rotatePage(doc.id, it) },
             onMovePage = { page, by -> vm.movePage(doc.id, page, by) },
@@ -169,10 +181,13 @@ fun AppRoot(vm: MainViewModel) {
     }
 
     if (showExportSheet && doc != null) {
+        val pdf = doc.source != null
+        val firstPhoto = photoPicked && vm.nothingExportedYet
         ExportSheet(
-            initialFormat = vm.lastFormat,
-            initialLimitKb = vm.lastLimitKb,
-            initialMinKb = vm.lastMinKb,
+            initialFormat = if (pdf) ExportFormat.PDF else if (firstPhoto) ExportFormat.JPG else vm.lastFormat,
+            initialLimitKb = if (pdf) vm.pdfLimitKb else if (firstPhoto) MainViewModel.DEFAULT_PHOTO_KB else vm.lastLimitKb,
+            initialMinKb = if (pdf) vm.pdfMinKb else vm.lastMinKb,
+            currentBytes = doc.originalBytes,
             onDismiss = { showExportSheet = false },
             onCreate = { format, kb, minKb ->
                 showExportSheet = false

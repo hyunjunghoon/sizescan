@@ -33,6 +33,11 @@
     <string name="export_working">Đang tối ưu trang %1$d / %2$d…</string>
     <string name="export_done_title">Tệp đã sẵn sàng</string>
     <string name="export_size_with_limit">%1$s (giới hạn %2$s)</string>
+    <string name="export_current_size">Dung lượng hiện tại: %1$s</string>
+    <string name="export_size_change">%1$s → %2$s</string>
+    <string name="export_pdf_unchanged">PDF này đã nằm trong giới hạn nên không bị thay đổi.</string>
+    <string name="export_pdf_text_kept">Vẫn có thể chọn và tìm kiếm văn bản.</string>
+    <string name="export_pdf_pictures">Để đạt dung lượng này, các trang được lưu thành hình ảnh. Không thể chọn văn bản nữa.</string>
     <string name="export_not_reached">Không thể giảm xuống dưới %1$s mà vẫn đọc được. Hãy thử ít trang hơn hoặc giới hạn lớn hơn.</string>
     <string name="action_share">Chia sẻ</string>
     <string name="action_save">Lưu vào thiết bị</string>

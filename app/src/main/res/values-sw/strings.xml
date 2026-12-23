@@ -33,6 +33,11 @@
     <string name="export_working">Inaboresha ukurasa %1$d kati ya %2$d…</string>
     <string name="export_done_title">Faili iko tayari</string>
     <string name="export_size_with_limit">%1$s (kikomo %2$s)</string>
+    <string name="export_current_size">Ukubwa wa sasa: %1$s</string>
+    <string name="export_size_change">%1$s → %2$s</string>
+    <string name="export_pdf_unchanged">PDF hii tayari iko ndani ya kikomo, kwa hivyo haijabadilishwa.</string>
+    <string name="export_pdf_text_kept">Maandishi bado yanaweza kuchaguliwa na kutafutwa.</string>
+    <string name="export_pdf_pictures">Ili kufikia ukubwa huu, kurasa zimehifadhiwa kama picha. Maandishi hayawezi kuchaguliwa tena.</string>
     <string name="export_not_reached">Imeshindwa kufika chini ya %1$s huku ikisomeka. Jaribu kurasa chache au kikomo kikubwa zaidi.</string>
     <string name="action_share">Shiriki</string>
     <string name="action_save">Hifadhi kwenye kifaa</string>

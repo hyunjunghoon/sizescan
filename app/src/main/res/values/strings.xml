@@ -34,6 +34,11 @@
     <string name="export_working">Optimizing page %1$d of %2$d…</string>
     <string name="export_done_title">File ready</string>
     <string name="export_size_with_limit">%1$s (limit %2$s)</string>
+    <string name="export_current_size">Current size: %1$s</string>
+    <string name="export_size_change">%1$s → %2$s</string>
+    <string name="export_pdf_unchanged">This PDF is already within the limit, so it was not changed.</string>
+    <string name="export_pdf_text_kept">Text can still be selected and searched.</string>
+    <string name="export_pdf_pictures">To reach this size, the pages were saved as pictures. Text can no longer be selected.</string>
     <string name="export_not_reached">Couldn\'t get under %1$s while keeping it readable. Try fewer pages or a larger limit.</string>
     <string name="action_share">Share</string>
     <string name="action_save">Save to device</string>
@@ -52,7 +57,7 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="help_title">How to use SizeScan</string>
-    <string name="help_step_1">Tap Scan to photograph paper documents, Photos to pick images you already have, or Reduce a PDF file to shrink a PDF. You can also share files to SizeScan from other apps.</string>
+    <string name="help_step_1">Tap Scan to photograph paper documents, Photos to pick images you already have, or Compress PDF to make a PDF smaller. You can also share files to SizeScan from other apps.</string>
     <string name="help_step_2">Open a document to add or delete pages. Tap a page to rotate it or change its order.</string>
     <string name="help_step_3">Tap Save / Share, choose PDF or JPG and the maximum size (for example 100 KB). If a site also rejects files that are too small, set Min as well.</string>
     <string name="help_step_4">Save the file to your phone or share it straight to an app.</string>
@@ -65,7 +70,7 @@
     <string name="action_open">Open</string>
     <string name="open_failed">No app on this device can open this file</string>
     <string name="action_pdf">PDF file</string>
-    <string name="action_shrink_pdf">Reduce a PDF file</string>
+    <string name="action_shrink_pdf">Compress PDF</string>
     <string name="pdf_protected">This PDF is password-protected. Remove the password, then try again.</string>
     <string name="pdf_failed">Couldn\'t open this PDF</string>
     <string name="pdf_page_limit">Only the first %1$s pages were added.</string>

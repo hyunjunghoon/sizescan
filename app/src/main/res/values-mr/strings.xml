@@ -33,6 +33,11 @@
     <string name="export_working">पान %1$d / %2$d ऑप्टिमाइझ होत आहे…</string>
     <string name="export_done_title">फाइल तयार आहे</string>
     <string name="export_size_with_limit">%1$s (मर्यादा %2$s)</string>
+    <string name="export_current_size">सध्याचा आकार: %1$s</string>
+    <string name="export_size_change">%1$s → %2$s</string>
+    <string name="export_pdf_unchanged">ही PDF आधीच मर्यादेत आहे, म्हणून ती बदललेली नाही.</string>
+    <string name="export_pdf_text_kept">मजकूर अजूनही निवडता आणि शोधता येतो.</string>
+    <string name="export_pdf_pictures">या आकारासाठी पाने प्रतिमा म्हणून सेव्ह केली आहेत. मजकूर आता निवडता येणार नाही.</string>
     <string name="export_not_reached">वाचण्याजोगी ठेवून %1$s पेक्षा कमी करता आली नाही. कमी पाने किंवा मोठी मर्यादा वापरून पाहा.</string>
     <string name="action_share">शेअर</string>
     <string name="action_save">डिव्हाइसवर सेव्ह करा</string>

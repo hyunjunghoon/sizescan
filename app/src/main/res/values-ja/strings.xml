@@ -33,6 +33,11 @@
     <string name="export_working">%2$dページ中%1$dページ目を最適化中…</string>
     <string name="export_done_title">ファイルの準備ができました</string>
     <string name="export_size_with_limit">%1$s（上限 %2$s）</string>
+    <string name="export_current_size">現在のサイズ: %1$s</string>
+    <string name="export_size_change">%1$s → %2$s</string>
+    <string name="export_pdf_unchanged">このPDFはすでに上限以内のため、変更していません。</string>
+    <string name="export_pdf_text_kept">文字は引き続き選択・検索できます。</string>
+    <string name="export_pdf_pictures">このサイズにするため、ページを画像として保存しました。文字は選択できなくなります。</string>
     <string name="export_not_reached">読める画質のまま%1$s以下にできませんでした。ページを減らすか上限を増やしてください。</string>
     <string name="action_share">共有</string>
     <string name="action_save">端末に保存</string>

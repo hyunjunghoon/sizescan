@@ -33,6 +33,11 @@
     <string name="export_working">பக்கம் %1$d / %2$d மேம்படுத்தப்படுகிறது…</string>
     <string name="export_done_title">கோப்பு தயார்</string>
     <string name="export_size_with_limit">%1$s (வரம்பு %2$s)</string>
+    <string name="export_current_size">தற்போதைய அளவு: %1$s</string>
+    <string name="export_size_change">%1$s → %2$s</string>
+    <string name="export_pdf_unchanged">இந்த PDF ஏற்கனவே வரம்புக்குள் உள்ளது, எனவே மாற்றப்படவில்லை.</string>
+    <string name="export_pdf_text_kept">உரையை இன்னும் தேர்ந்தெடுக்கவும் தேடவும் முடியும்.</string>
+    <string name="export_pdf_pictures">இந்த அளவை அடைய பக்கங்கள் படங்களாகச் சேமிக்கப்பட்டன. உரையை இனி தேர்ந்தெடுக்க முடியாது.</string>
     <string name="export_not_reached">படிக்கக்கூடியதாக வைத்துக்கொண்டு %1$s-க்குள் குறைக்க முடியவில்லை. குறைவான பக்கங்கள் அல்லது பெரிய வரம்பை முயலுங்கள்.</string>
     <string name="action_share">பகிர்</string>
     <string name="action_save">சாதனத்தில் சேமி</string>

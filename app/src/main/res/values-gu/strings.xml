@@ -33,6 +33,11 @@
     <string name="export_working">પાનું %1$d / %2$d ઑપ્ટિમાઇઝ થઈ રહ્યું છે…</string>
     <string name="export_done_title">ફાઇલ તૈયાર છે</string>
     <string name="export_size_with_limit">%1$s (મર્યાદા %2$s)</string>
+    <string name="export_current_size">હાલની સાઇઝ: %1$s</string>
+    <string name="export_size_change">%1$s → %2$s</string>
+    <string name="export_pdf_unchanged">આ PDF પહેલેથી જ મર્યાદામાં છે, તેથી તેમાં ફેરફાર કર્યો નથી.</string>
+    <string name="export_pdf_text_kept">લખાણ હજી પણ પસંદ કરી અને શોધી શકાય છે.</string>
+    <string name="export_pdf_pictures">આ સાઇઝ માટે પેજ ફોટા તરીકે સાચવ્યાં છે. લખાણ હવે પસંદ કરી શકાતું નથી.</string>
     <string name="export_not_reached">વાંચી શકાય તેવી રાખીને %1$s થી ઓછી કરી શકાઈ નહીં. ઓછાં પાનાં અથવા મોટી મર્યાદા અજમાવો.</string>
     <string name="action_share">શેર</string>
     <string name="action_save">ડિવાઇસમાં સેવ કરો</string>
