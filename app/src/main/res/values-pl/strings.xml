@@ -33,6 +33,11 @@
     <string name="export_working">Optymalizacja strony %1$d z %2$d…</string>
     <string name="export_done_title">Plik gotowy</string>
     <string name="export_size_with_limit">%1$s (limit %2$s)</string>
+    <string name="export_current_size">Obecny rozmiar: %1$s</string>
+    <string name="export_size_change">%1$s → %2$s</string>
+    <string name="export_pdf_unchanged">Ten PDF mieści się już w limicie, więc nie został zmieniony.</string>
+    <string name="export_pdf_text_kept">Tekst nadal można zaznaczać i wyszukiwać.</string>
+    <string name="export_pdf_pictures">Aby uzyskać ten rozmiar, strony zapisano jako obrazy. Tekstu nie można już zaznaczyć.</string>
     <string name="export_not_reached">Nie udało się zejść poniżej %1$s bez utraty czytelności. Spróbuj z mniejszą liczbą stron lub większym limitem.</string>
     <string name="action_share">Udostępnij</string>
     <string name="action_save">Zapisz na urządzeniu</string>

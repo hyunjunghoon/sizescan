@@ -5,7 +5,9 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
+import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
+import io.github.hyunjunghoon.docscan.core.pdf.LookCheck
 import java.io.File
 import java.io.IOException
 import kotlin.math.max
@@ -38,36 +40,67 @@ object PdfPages {
     }.getOrNull()?.removeSuffix(".pdf")?.removeSuffix(".PDF")?.trim()?.takeIf { it.isNotEmpty() }
 
     /**
-     * Renders up to [MAX_PAGES] pages of [uri] to JPEG files named by [fileFor] (called with 0, 1, 2…).
+     * Renders up to [MAX_PAGES] pages of [pdf] to JPEG files named by [fileFor] (called with 0, 1, 2…).
      * Returns the total page count of the PDF. Throws [PasswordProtected] for encrypted PDFs.
      */
-    fun render(context: Context, uri: Uri, fileFor: (Int) -> File): Int {
-        val pfd = context.contentResolver.openFileDescriptor(uri, "r") ?: throw IOException("Cannot open")
-        val renderer = try {
+    fun render(pdf: File, fileFor: (Int) -> File): Int = open(pdf).use { r ->
+        for (i in 0 until minOf(r.pageCount, MAX_PAGES)) {
+            r.openPage(i).use { page ->
+                val (w, h) = renderSize(page.width, page.height)
+                val bmp = draw(page, w, h)
+                try {
+                    fileFor(i).outputStream().buffered().use { bmp.compress(Bitmap.CompressFormat.JPEG, 95, it) }
+                } finally {
+                    bmp.recycle()
+                }
+            }
+        }
+        r.pageCount
+    }
+
+    /** True when both files have the same pages and a few of them, compared at a small size, look alike. */
+    fun lookSame(a: File, b: File): Boolean = open(a).use { before ->
+        open(b).use { after ->
+            val n = before.pageCount
+            n == after.pageCount && listOf(0, n / 4, n / 2, n * 3 / 4, n - 1).distinct().all { i ->
+                val x = small(before, i)
+                val y = small(after, i)
+                x.width == y.width && x.height == y.height && LookCheck.same(x.pixels, y.pixels, x.width, x.height)
+            }
+        }
+    }
+
+    private class Small(val pixels: IntArray, val width: Int, val height: Int)
+
+    private fun small(r: PdfRenderer, index: Int): Small = r.openPage(index).use { page ->
+        val scale = LookCheck.SIDE.toFloat() / max(1, max(page.width, page.height))
+        val w = max(1, (page.width * scale).roundToInt())
+        val h = max(1, (page.height * scale).roundToInt())
+        val bmp = draw(page, w, h)
+        val pixels = IntArray(w * h)
+        bmp.getPixels(pixels, 0, w, 0, 0, w, h)
+        bmp.recycle()
+        Small(pixels, w, h)
+    }
+
+    private fun draw(page: PdfRenderer.Page, width: Int, height: Int): Bitmap {
+        val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        // PDF pages are transparent where nothing is drawn; paper is white.
+        bmp.eraseColor(Color.WHITE)
+        page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+        return bmp
+    }
+
+    private fun open(pdf: File): PdfRenderer {
+        val pfd = ParcelFileDescriptor.open(pdf, ParcelFileDescriptor.MODE_READ_ONLY)
+        return try {
             PdfRenderer(pfd)
         } catch (e: SecurityException) {
             pfd.close()
             throw PasswordProtected()
-        } catch (e: IOException) {
+        } catch (e: Throwable) {
             pfd.close()
             throw e
-        }
-        renderer.use { r ->
-            for (i in 0 until minOf(r.pageCount, MAX_PAGES)) {
-                r.openPage(i).use { page ->
-                    val (w, h) = renderSize(page.width, page.height)
-                    val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-                    try {
-                        // PDF pages are transparent where nothing is drawn; paper is white.
-                        bmp.eraseColor(Color.WHITE)
-                        page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                        fileFor(i).outputStream().buffered().use { bmp.compress(Bitmap.CompressFormat.JPEG, 95, it) }
-                    } finally {
-                        bmp.recycle()
-                    }
-                }
-            }
-            return r.pageCount
         }
     }
 }

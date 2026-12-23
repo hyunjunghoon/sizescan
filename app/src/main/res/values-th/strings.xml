@@ -33,6 +33,11 @@
     <string name="export_working">กำลังปรับหน้า %1$d จาก %2$d…</string>
     <string name="export_done_title">ไฟล์พร้อมแล้ว</string>
     <string name="export_size_with_limit">%1$s (ขีดจำกัด %2$s)</string>
+    <string name="export_current_size">ขนาดปัจจุบัน: %1$s</string>
+    <string name="export_size_change">%1$s → %2$s</string>
+    <string name="export_pdf_unchanged">PDF นี้อยู่ในขีดจำกัดอยู่แล้ว จึงไม่มีการเปลี่ยนแปลง</string>
+    <string name="export_pdf_text_kept">ยังเลือกและค้นหาข้อความได้</string>
+    <string name="export_pdf_pictures">เพื่อให้ได้ขนาดนี้ หน้าต่างๆ ถูกบันทึกเป็นรูปภาพ จึงเลือกข้อความไม่ได้อีก</string>
     <string name="export_not_reached">ไม่สามารถลดให้ต่ำกว่า %1$s โดยยังอ่านได้ ลองลดจำนวนหน้าหรือเพิ่มขีดจำกัด</string>
     <string name="action_share">แชร์</string>
     <string name="action_save">บันทึกลงเครื่อง</string>

@@ -33,6 +33,11 @@
     <string name="export_working">جارٍ تحسين الصفحة %1$d من %2$d…</string>
     <string name="export_done_title">الملف جاهز</string>
     <string name="export_size_with_limit">%1$s (الحد %2$s)</string>
+    <string name="export_current_size">الحجم الحالي: %1$s</string>
+    <string name="export_size_change">%1$s ← %2$s</string>
+    <string name="export_pdf_unchanged">ملف PDF هذا ضمن الحد بالفعل، لذلك لم يتم تغييره.</string>
+    <string name="export_pdf_text_kept">لا يزال بالإمكان تحديد النص والبحث فيه.</string>
+    <string name="export_pdf_pictures">للوصول إلى هذا الحجم، حُفظت الصفحات كصور. لم يعد بالإمكان تحديد النص.</string>
     <string name="export_not_reached">تعذّر الوصول إلى أقل من %1$s مع إبقاء الملف مقروءًا. جرّب عددًا أقل من الصفحات أو حدًا أكبر.</string>
     <string name="action_share">مشاركة</string>
     <string name="action_save">حفظ على الجهاز</string>

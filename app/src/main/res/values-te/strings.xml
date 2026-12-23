@@ -33,6 +33,11 @@
     <string name="export_working">పేజీ %1$d / %2$d ఆప్టిమైజ్ అవుతోంది…</string>
     <string name="export_done_title">ఫైల్ సిద్ధంగా ఉంది</string>
     <string name="export_size_with_limit">%1$s (పరిమితి %2$s)</string>
+    <string name="export_current_size">ప్రస్తుత సైజు: %1$s</string>
+    <string name="export_size_change">%1$s → %2$s</string>
+    <string name="export_pdf_unchanged">ఈ PDF ఇప్పటికే పరిమితిలో ఉంది, కాబట్టి మార్చలేదు.</string>
+    <string name="export_pdf_text_kept">టెక్స్ట్‌ను ఇప్పటికీ ఎంచుకోవచ్చు, వెతకవచ్చు.</string>
+    <string name="export_pdf_pictures">ఈ సైజుకు చేరడానికి పేజీలను చిత్రాలుగా సేవ్ చేశాము. టెక్స్ట్‌ను ఇకపై ఎంచుకోలేరు.</string>
     <string name="export_not_reached">చదవగలిగేలా ఉంచుతూ %1$s లోపుకు తగ్గించలేకపోయాం. తక్కువ పేజీలు లేదా పెద్ద పరిమితిని ప్రయత్నించండి.</string>
     <string name="action_share">షేర్</string>
     <string name="action_save">పరికరంలో సేవ్ చేయి</string>

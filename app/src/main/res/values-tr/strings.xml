@@ -33,6 +33,11 @@
     <string name="export_working">Sayfa %1$d / %2$d iyileştiriliyor…</string>
     <string name="export_done_title">Dosya hazır</string>
     <string name="export_size_with_limit">%1$s (sınır %2$s)</string>
+    <string name="export_current_size">Geçerli boyut: %1$s</string>
+    <string name="export_size_change">%1$s → %2$s</string>
+    <string name="export_pdf_unchanged">Bu PDF zaten sınırın altında olduğu için değiştirilmedi.</string>
+    <string name="export_pdf_text_kept">Metin hâlâ seçilebilir ve aranabilir.</string>
+    <string name="export_pdf_pictures">Bu boyuta ulaşmak için sayfalar resim olarak kaydedildi. Metin artık seçilemez.</string>
     <string name="export_not_reached">Okunabilir kalırken %1$s altına inilemedi. Daha az sayfa veya daha büyük bir sınır deneyin.</string>
     <string name="action_share">Paylaş</string>
     <string name="action_save">Cihaza kaydet</string>

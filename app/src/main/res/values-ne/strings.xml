@@ -33,6 +33,11 @@
     <string name="export_working">%2$d मध्ये पाना %1$d मिलाउँदै…</string>
     <string name="export_done_title">फाइल तयार भयो</string>
     <string name="export_size_with_limit">%1$s (सीमा %2$s)</string>
+    <string name="export_current_size">हालको साइज: %1$s</string>
+    <string name="export_size_change">%1$s → %2$s</string>
+    <string name="export_pdf_unchanged">यो PDF पहिले नै सीमाभित्र छ, त्यसैले यसलाई परिवर्तन गरिएन।</string>
+    <string name="export_pdf_text_kept">पाठ अझै छान्न र खोज्न सकिन्छ।</string>
+    <string name="export_pdf_pictures">यो साइजमा ल्याउन पृष्ठहरू तस्बिरका रूपमा सेभ गरियो। अब पाठ छान्न सकिँदैन।</string>
     <string name="export_not_reached">पढ्न मिल्ने गरी %1$s भन्दा तल झार्न सकिएन। कम पाना वा ठूलो सीमा प्रयोग गर्नुहोस्।</string>
     <string name="action_share">सेयर</string>
     <string name="action_save">डिभाइसमा सेभ गर्नुहोस्</string>

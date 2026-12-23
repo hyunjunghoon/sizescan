@@ -33,6 +33,11 @@
     <string name="export_working">در حال بهینه‌سازی صفحهٔ %1$d از %2$d…</string>
     <string name="export_done_title">فایل آماده است</string>
     <string name="export_size_with_limit">%1$s (محدودیت %2$s)</string>
+    <string name="export_current_size">حجم فعلی: %1$s</string>
+    <string name="export_size_change">%1$s ← %2$s</string>
+    <string name="export_pdf_unchanged">این PDF از قبل در محدودهٔ مجاز است، بنابراین تغییری نکرد.</string>
+    <string name="export_pdf_text_kept">متن همچنان قابل انتخاب و جستجو است.</string>
+    <string name="export_pdf_pictures">برای رسیدن به این حجم، صفحه‌ها به‌صورت تصویر ذخیره شدند. متن دیگر قابل انتخاب نیست.</string>
     <string name="export_not_reached">نشد بدون افت خوانایی به کمتر از %1$s رسید. صفحه‌های کمتر یا محدودیت بزرگ‌تری را امتحان کنید.</string>
     <string name="action_share">اشتراک‌گذاری</string>
     <string name="action_save">ذخیره در دستگاه</string>

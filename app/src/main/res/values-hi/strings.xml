@@ -33,6 +33,11 @@
     <string name="export_working">पेज %1$d / %2$d ऑप्टिमाइज़ हो रहा है…</string>
     <string name="export_done_title">फ़ाइल तैयार है</string>
     <string name="export_size_with_limit">%1$s (सीमा %2$s)</string>
+    <string name="export_current_size">मौजूदा साइज़: %1$s</string>
+    <string name="export_size_change">%1$s → %2$s</string>
+    <string name="export_pdf_unchanged">यह PDF पहले से ही सीमा के अंदर है, इसलिए इसे बदला नहीं गया।</string>
+    <string name="export_pdf_text_kept">टेक्स्ट को अब भी चुना और खोजा जा सकता है।</string>
+    <string name="export_pdf_pictures">इस साइज़ के लिए पेज इमेज के रूप में सेव किए गए। अब टेक्स्ट चुना नहीं जा सकता।</string>
     <string name="export_not_reached">पढ़ने लायक रखते हुए %1$s से कम नहीं हो सका। कम पेज या बड़ी सीमा आज़माएं।</string>
     <string name="action_share">शेयर</string>
     <string name="action_save">डिवाइस में सेव करें</string>

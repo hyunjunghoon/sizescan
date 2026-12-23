@@ -7,7 +7,11 @@ import org.junit.Test
 
 class SizeFitterTest {
     /** Fake encoder: size grows with pixel count and quality, like real JPEG. */
-    private class FakeEncoder(private val bytesAtFull: Int) : PageEncoder {
+    private class FakeEncoder(
+        private val bytesAtFull: Int,
+        override val style: PageStyle = PageStyle.TEXT,
+        override val longSide: Int = 2480,
+    ) : PageEncoder {
         var calls = 0
         override fun encode(scale: Float, quality: Int): ByteArray {
             calls++
@@ -34,9 +38,28 @@ class SizeFitterTest {
     }
 
     @Test
-    fun prefersReadableQualityOverTinyResolution() {
-        val r = SizeFitter().fitSingle(FakeEncoder(1_500_000), 200_000)
-        assertTrue(r.quality >= 55)
+    fun textKeepsResolutionAndPhotosKeepQuality() {
+        val text = SizeFitter().fitSingle(FakeEncoder(1_500_000), 200_000)
+        assertTrue("q${text.quality}", text.quality >= Ladder.TEXT.quality)
+        val photo = SizeFitter(picture = Ladder.PHOTO).fitSingle(FakeEncoder(1_500_000, PageStyle.PICTURE), 200_000)
+        assertTrue("q${photo.quality}", photo.quality >= Ladder.PHOTO.quality)
+        assertTrue("${photo.scale} < ${text.scale}", photo.scale < text.scale)
+    }
+
+    @Test
+    fun aSmallPhotoIsNotTurnedIntoBlocks() {
+        // 20 KB for a camera photo: before 1.2.0 this came out at quality 12.
+        val r = SizeFitter(picture = Ladder.PHOTO).fitSingle(FakeEncoder(1_100_000, PageStyle.PICTURE), 20_000)
+        assertTrue(r.reached)
+        assertTrue("q${r.quality}", r.quality >= Ladder.PHOTO.minQuality)
+    }
+
+    @Test
+    fun pagesThatAreSmallAlreadyLoseQualityFirst() {
+        // 1000 px on the long side has no pixels to spare for text.
+        val r = SizeFitter().fitSingle(FakeEncoder(200_000, longSide = 1000), 55_000)
+        assertTrue(r.reached)
+        assertEquals(1f, r.scale)
     }
 
     @Test

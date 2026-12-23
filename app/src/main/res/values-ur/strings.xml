@@ -33,6 +33,11 @@
     <string name="export_working">صفحہ %1$d از %2$d بہتر کیا جا رہا ہے…</string>
     <string name="export_done_title">فائل تیار ہے</string>
     <string name="export_size_with_limit">%1$s (حد %2$s)</string>
+    <string name="export_current_size">موجودہ سائز: %1$s</string>
+    <string name="export_size_change">%1$s ← %2$s</string>
+    <string name="export_pdf_unchanged">یہ PDF پہلے ہی حد کے اندر ہے، اس لیے اسے تبدیل نہیں کیا گیا۔</string>
+    <string name="export_pdf_text_kept">متن کو اب بھی منتخب اور تلاش کیا جا سکتا ہے۔</string>
+    <string name="export_pdf_pictures">اس سائز تک پہنچنے کے لیے صفحات تصاویر کے طور پر محفوظ کیے گئے۔ متن اب منتخب نہیں کیا جا سکتا۔</string>
     <string name="export_not_reached">پڑھنے کے قابل رکھتے ہوئے %1$s سے کم نہیں ہو سکا۔ کم صفحات یا بڑی حد آزمائیں۔</string>
     <string name="action_share">شیئر کریں</string>
     <string name="action_save">ڈیوائس میں محفوظ کریں</string>

@@ -33,6 +33,11 @@
     <string name="export_working">Оптимизация страницы %1$d из %2$d…</string>
     <string name="export_done_title">Файл готов</string>
     <string name="export_size_with_limit">%1$s (лимит %2$s)</string>
+    <string name="export_current_size">Текущий размер: %1$s</string>
+    <string name="export_size_change">%1$s → %2$s</string>
+    <string name="export_pdf_unchanged">Этот PDF уже укладывается в лимит, поэтому он не изменён.</string>
+    <string name="export_pdf_text_kept">Текст по-прежнему можно выделять и искать.</string>
+    <string name="export_pdf_pictures">Чтобы получить этот размер, страницы сохранены как изображения. Текст больше нельзя выделить.</string>
     <string name="export_not_reached">Не удалось уложиться в %1$s без потери читаемости. Уменьшите число страниц или увеличьте лимит.</string>
     <string name="action_share">Отправить</string>
     <string name="action_save">Сохранить на устройство</string>

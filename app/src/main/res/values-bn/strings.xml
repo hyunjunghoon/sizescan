@@ -33,6 +33,11 @@
     <string name="export_working">%2$d-এর মধ্যে %1$d নম্বর পাতা অপটিমাইজ হচ্ছে…</string>
     <string name="export_done_title">ফাইল তৈরি</string>
     <string name="export_size_with_limit">%1$s (সীমা %2$s)</string>
+    <string name="export_current_size">বর্তমান সাইজ: %1$s</string>
+    <string name="export_size_change">%1$s → %2$s</string>
+    <string name="export_pdf_unchanged">এই PDF আগে থেকেই সীমার মধ্যে আছে, তাই এটি বদলানো হয়নি।</string>
+    <string name="export_pdf_text_kept">লেখা এখনও সিলেক্ট ও সার্চ করা যাবে।</string>
+    <string name="export_pdf_pictures">এই সাইজে আনতে পেজগুলো ছবি হিসেবে সেভ করা হয়েছে। লেখা আর সিলেক্ট করা যাবে না।</string>
     <string name="export_not_reached">পড়ার উপযোগী রেখে %1$s-এর নিচে নামানো গেল না। কম পাতা বা বড় সীমা দিয়ে চেষ্টা করুন।</string>
     <string name="action_share">শেয়ার</string>
     <string name="action_save">ডিভাইসে সেভ করুন</string>

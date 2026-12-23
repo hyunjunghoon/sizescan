@@ -33,6 +33,11 @@
     <string name="export_working">Optimizando página %1$d de %2$d…</string>
     <string name="export_done_title">Archivo listo</string>
     <string name="export_size_with_limit">%1$s (límite %2$s)</string>
+    <string name="export_current_size">Tamaño actual: %1$s</string>
+    <string name="export_size_change">%1$s → %2$s</string>
+    <string name="export_pdf_unchanged">Este PDF ya está dentro del límite, así que no se ha modificado.</string>
+    <string name="export_pdf_text_kept">El texto se puede seguir seleccionando y buscando.</string>
+    <string name="export_pdf_pictures">Para llegar a este tamaño, las páginas se guardaron como imágenes. El texto ya no se puede seleccionar.</string>
     <string name="export_not_reached">No se pudo bajar de %1$s manteniéndolo legible. Prueba con menos páginas o un límite mayor.</string>
     <string name="action_share">Compartir</string>
     <string name="action_save">Guardar en el dispositivo</string>

@@ -33,6 +33,11 @@
     <string name="export_working">ಪುಟ %1$d / %2$d ಅನ್ನು ಆಪ್ಟಿಮೈಸ್ ಮಾಡಲಾಗುತ್ತಿದೆ…</string>
     <string name="export_done_title">ಫೈಲ್ ಸಿದ್ಧವಾಗಿದೆ</string>
     <string name="export_size_with_limit">%1$s (ಮಿತಿ %2$s)</string>
+    <string name="export_current_size">ಪ್ರಸ್ತುತ ಗಾತ್ರ: %1$s</string>
+    <string name="export_size_change">%1$s → %2$s</string>
+    <string name="export_pdf_unchanged">ಈ PDF ಈಗಾಗಲೇ ಮಿತಿಯೊಳಗಿದೆ, ಆದ್ದರಿಂದ ಅದನ್ನು ಬದಲಾಯಿಸಿಲ್ಲ.</string>
+    <string name="export_pdf_text_kept">ಪಠ್ಯವನ್ನು ಈಗಲೂ ಆಯ್ಕೆ ಮಾಡಬಹುದು ಮತ್ತು ಹುಡುಕಬಹುದು.</string>
+    <string name="export_pdf_pictures">ಈ ಗಾತ್ರ ತಲುಪಲು ಪುಟಗಳನ್ನು ಚಿತ್ರಗಳಾಗಿ ಉಳಿಸಲಾಗಿದೆ. ಪಠ್ಯವನ್ನು ಇನ್ನು ಆಯ್ಕೆ ಮಾಡಲಾಗದು.</string>
     <string name="export_not_reached">ಓದಲು ಸಾಧ್ಯವಾಗುವಂತೆ ಇಟ್ಟುಕೊಂಡು %1$s ಒಳಗೆ ತರಲು ಆಗಲಿಲ್ಲ. ಕಡಿಮೆ ಪುಟಗಳು ಅಥವಾ ದೊಡ್ಡ ಮಿತಿಯನ್ನು ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="action_share">ಹಂಚಿಕೊಳ್ಳಿ</string>
     <string name="action_save">ಸಾಧನದಲ್ಲಿ ಉಳಿಸಿ</string>

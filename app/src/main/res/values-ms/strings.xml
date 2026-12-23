@@ -33,6 +33,11 @@
     <string name="export_working">Mengoptimumkan halaman %1$d daripada %2$d…</string>
     <string name="export_done_title">Fail sedia</string>
     <string name="export_size_with_limit">%1$s (had %2$s)</string>
+    <string name="export_current_size">Saiz semasa: %1$s</string>
+    <string name="export_size_change">%1$s → %2$s</string>
+    <string name="export_pdf_unchanged">PDF ini sudah di bawah had, jadi ia tidak diubah.</string>
+    <string name="export_pdf_text_kept">Teks masih boleh dipilih dan dicari.</string>
+    <string name="export_pdf_pictures">Untuk mencapai saiz ini, halaman disimpan sebagai gambar. Teks tidak boleh dipilih lagi.</string>
     <string name="export_not_reached">Tidak dapat turun bawah %1$s sambil kekal boleh dibaca. Cuba kurangkan halaman atau had yang lebih besar.</string>
     <string name="action_share">Kongsi</string>
     <string name="action_save">Simpan ke peranti</string>

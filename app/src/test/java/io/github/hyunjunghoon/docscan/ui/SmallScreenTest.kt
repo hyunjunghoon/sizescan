@@ -10,6 +10,7 @@ import io.github.hyunjunghoon.docscan.R
 import io.github.hyunjunghoon.docscan.data.Doc
 import io.github.hyunjunghoon.docscan.data.ExportFormat
 import io.github.hyunjunghoon.docscan.data.ExportResult
+import io.github.hyunjunghoon.docscan.data.PdfOutcome
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,6 +30,17 @@ open class SmallScreenTest {
     fun resultDialogShowsAllButtons() {
         val result = ExportResult(listOf(File("a.pdf")), 98_000, 100_000, true, ExportFormat.PDF)
         compose.setContent { AppTheme(dynamic = false) { ExportResultDialog(result, {}, {}, {}, onOpen = {}) } }
+        listOf(R.string.action_open, R.string.action_save, R.string.action_share, R.string.close).forEach {
+            compose.onNodeWithText(str(it)).assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun resultDialogWithSizeChangeAndNoteShowsAllButtons() {
+        val result = ExportResult(listOf(File("a.pdf")), 199_000, 200_000, true, ExportFormat.PDF, null, 3_590_046, PdfOutcome.PICTURES)
+        compose.setContent { AppTheme(dynamic = false) { ExportResultDialog(result, {}, {}, {}, onOpen = {}) } }
+        compose.onNodeWithText(str(R.string.export_pdf_pictures)).assertExists()
+        compose.onNodeWithText(formatSize(3_590_046), substring = true).assertExists()
         listOf(R.string.action_open, R.string.action_save, R.string.action_share, R.string.close).forEach {
             compose.onNodeWithText(str(it)).assertIsDisplayed()
         }
@@ -75,9 +87,10 @@ open class SmallScreenTest {
     @Test
     fun exportSheetShowsPresetsAndCreateButton() {
         compose.setContent {
-            AppTheme(dynamic = false) { ExportSheet(ExportFormat.PDF, null, null, {}, { _, _, _ -> }) }
+            AppTheme(dynamic = false) { ExportSheet(ExportFormat.PDF, 200, null, {}, { _, _, _ -> }, currentBytes = 3_590_046) }
         }
         compose.waitForIdle()
+        compose.onNodeWithText(formatSize(3_590_046), substring = true).assertExists()
         compose.onNodeWithText(str(R.string.presets_label)).assertExists()
         compose.onNodeWithText(str(R.string.preset_signature) + " 10–20 KB").assertExists()
         compose.onNodeWithText(str(R.string.export_create)).assertExists()

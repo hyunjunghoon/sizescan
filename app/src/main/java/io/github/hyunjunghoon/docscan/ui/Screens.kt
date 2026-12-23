@@ -91,6 +91,7 @@ import io.github.hyunjunghoon.docscan.ads.BannerAd
 import io.github.hyunjunghoon.docscan.data.Doc
 import io.github.hyunjunghoon.docscan.data.ExportFormat
 import io.github.hyunjunghoon.docscan.data.ExportResult
+import io.github.hyunjunghoon.docscan.data.PdfOutcome
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
@@ -164,31 +165,31 @@ fun HomeScreen(
         },
         bottomBar = {
             Column(Modifier.navigationBarsPadding()) {
-                Row(
-                    // Same height for both buttons even when one label wraps to two lines.
-                    Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(horizontal = 16.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Button(onClick = onScan, enabled = !busy, modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 56.dp)) {
-                        Icon(Icons.Filled.DocumentScanner, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.action_scan), textAlign = TextAlign.Center)
-                    }
-                    FilledTonalButton(onClick = onPhotos, enabled = !busy, modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 56.dp)) {
-                        Icon(Icons.Filled.PhotoLibrary, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.action_photos), textAlign = TextAlign.Center)
-                    }
-                }
-                // Existing PDFs: the most common "make this file smaller" case.
-                OutlinedButton(
+                // What most people come for: making an existing PDF smaller.
+                Button(
                     onClick = onPdf,
                     enabled = !busy,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 48.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).heightIn(min = 56.dp),
                 ) {
                     Icon(Icons.Filled.PictureAsPdf, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.action_shrink_pdf), textAlign = TextAlign.Center)
+                }
+                Row(
+                    // Same height for both buttons even when one label wraps to two lines.
+                    Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(start = 16.dp, end = 16.dp, top = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    FilledTonalButton(onClick = onScan, enabled = !busy, modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 52.dp)) {
+                        Icon(Icons.Filled.DocumentScanner, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.action_scan), textAlign = TextAlign.Center)
+                    }
+                    FilledTonalButton(onClick = onPhotos, enabled = !busy, modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 52.dp)) {
+                        Icon(Icons.Filled.PhotoLibrary, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.action_photos), textAlign = TextAlign.Center)
+                    }
                 }
                 Spacer(Modifier.height(12.dp))
                 BannerAd()
@@ -455,6 +456,8 @@ fun ExportSheet(
     initialMinKb: Int?,
     onDismiss: () -> Unit,
     onCreate: (ExportFormat, Int?, Int?) -> Unit,
+    /** Size of the files the document was made from, when known. */
+    currentBytes: Long? = null,
 ) {
     var format by rememberSaveable { mutableStateOf(initialFormat) }
     var limit by rememberSaveable { mutableStateOf(initialLimitKb) }
@@ -467,6 +470,13 @@ fun ExportSheet(
                 .padding(horizontal = 24.dp).padding(bottom = 24.dp).navigationBarsPadding(),
         ) {
             Text(stringResource(R.string.export_title), style = MaterialTheme.typography.titleLarge)
+            if (currentBytes != null) {
+                Text(
+                    stringResource(R.string.export_current_size, formatSize(currentBytes)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Spacer(Modifier.height(16.dp))
             Text(stringResource(R.string.format_label), style = MaterialTheme.typography.labelLarge)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -595,8 +605,17 @@ fun ExportResultDialog(
         onDismissRequest = onClose,
         title = { Text(stringResource(R.string.export_done_title)) },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 val size = formatSize(result.totalBytes)
+                val before = result.beforeBytes?.takeIf { it > result.totalBytes && result.limitBytes != null }
+                if (before != null) {
+                    Text(
+                        stringResource(R.string.export_size_change, formatSize(before), size),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                }
                 val maxText = result.limitBytes?.let { formatLimit((it / 1000).toInt()) }
                 val limitText = result.limitBytes?.let { max ->
                     result.minBytes?.let { formatRange((it / 1024).toInt(), (max / 1000).toInt()) } ?: maxText
@@ -606,6 +625,20 @@ fun ExportResultDialog(
                         if (limitText != null) stringResource(R.string.export_size_with_limit, size, limitText) else size,
                     style = MaterialTheme.typography.bodyLarge,
                 )
+                val note = when (result.outcome) {
+                    PdfOutcome.UNCHANGED -> R.string.export_pdf_unchanged.takeIf { result.limitBytes != null }
+                    PdfOutcome.TEXT_KEPT -> R.string.export_pdf_text_kept
+                    PdfOutcome.PICTURES -> R.string.export_pdf_pictures
+                    PdfOutcome.SMALLER, null -> null
+                }
+                if (note != null) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        stringResource(note),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 if (!result.reached && limitText != null) {
                     Spacer(Modifier.height(8.dp))
                     Text(

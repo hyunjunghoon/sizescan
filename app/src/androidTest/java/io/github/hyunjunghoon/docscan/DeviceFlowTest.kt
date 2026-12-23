@@ -1,10 +1,13 @@
 package io.github.hyunjunghoon.docscan
 
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.pdf.PdfDocument
 import android.net.Uri
+import android.util.Log
 import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
@@ -14,6 +17,8 @@ import io.github.hyunjunghoon.docscan.data.Doc
 import io.github.hyunjunghoon.docscan.data.DocRepository
 import io.github.hyunjunghoon.docscan.data.ExportFormat
 import io.github.hyunjunghoon.docscan.data.Exporter
+import io.github.hyunjunghoon.docscan.data.PdfOutcome
+import io.github.hyunjunghoon.docscan.data.PdfPages
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -99,6 +104,92 @@ class DeviceFlowTest {
             assertEquals(Lifecycle.State.RESUMED, sc.state)
             repo.delete(doc.id)
         }
+    }
+
+    /** Text lines plus a detailed colour picture on every page, like a form with photos. */
+    private fun makePhotoPdf(name: String, pages: Int): Uri {
+        val dir = File(ctx.cacheDir, "exports").apply { mkdirs() }
+        val file = File(dir, "$name.pdf")
+        val pdf = PdfDocument()
+        val text = Paint().apply { textSize = 13f; color = Color.BLACK }
+        val w = 1400
+        val h = 900
+        repeat(pages) { i ->
+            val random = java.util.Random(i.toLong())
+            val pixels = IntArray(w * h) { k ->
+                val x = k % w
+                val y = k / w
+                val n = random.nextInt(40)
+                Color.rgb((x * 200 / w + n) and 0xFF, (y * 200 / h + n) and 0xFF, (((x + y) * 160 / (w + h)) + 30 * i + n) and 0xFF)
+            }
+            val bmp = Bitmap.createBitmap(pixels, w, h, Bitmap.Config.ARGB_8888)
+            val page = pdf.startPage(PdfDocument.PageInfo.Builder(595, 842, i + 1).create())
+            repeat(20) { l -> page.canvas.drawText("Page ${i + 1}, line ${l + 1}: name, address and declaration", 40f, 60f + l * 17, text) }
+            page.canvas.drawBitmap(bmp, null, Rect(40, 440, 555, 790), null)
+            pdf.finishPage(page)
+            bmp.recycle()
+        }
+        file.outputStream().use { pdf.writeTo(it) }
+        pdf.close()
+        return FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", file)
+    }
+
+    private fun imported(uri: Uri, name: String): Doc {
+        val id = repo.create(name)
+        repo.addPdf(id, uri)
+        return repo.get(id)!!
+    }
+
+    private fun export(doc: Doc, maxKb: Int?, minKb: Int? = null) =
+        runBlocking { Exporter(ctx).export(doc, ExportFormat.PDF, maxKb, minKb) { _, _ -> } }
+
+    /** 1.2.0: a PDF with photos gets smaller, but its text is not turned into a picture. */
+    @Test
+    fun pdfWithPhotosKeepsItsText() {
+        val doc = imported(makePhotoPdf("Form with photos", 6), "Form with photos")
+        val source = doc.source!!
+        assertEquals(6, doc.pages.size)
+        assertEquals(source.length(), doc.originalBytes)
+        for (kb in listOf(100, 200, 500)) {
+            val start = System.currentTimeMillis()
+            val r = export(doc, kb)
+            Log.i("SizeScan", "TEXT_KEPT ${source.length()} -> ${r.totalBytes} (limit $kb KB, ${r.outcome}) in ${System.currentTimeMillis() - start} ms")
+            assertEquals("limit $kb KB", PdfOutcome.TEXT_KEPT, r.outcome)
+            assertTrue("PDF ${r.totalBytes} bytes", r.reached && r.totalBytes in kb * 700L..kb * 1000L)
+            assertEquals(source.length(), r.beforeBytes)
+            assertTrue("fonts are still there", String(r.files[0].readBytes(), Charsets.ISO_8859_1).contains("/Font"))
+            assertTrue(PdfPages.lookSame(source, r.files[0]))
+        }
+        // Without a limit, or under a limit it already meets, the file is the original.
+        for (kb in listOf(null, 50_000)) {
+            val r = export(doc, kb)
+            assertEquals(PdfOutcome.UNCHANGED, r.outcome)
+            assertTrue(r.files[0].readBytes().contentEquals(source.readBytes()))
+        }
+        // A minimum above the size of the source is met with the text kept.
+        val min = (source.length() / 1000 + 200).toInt()
+        val padded = export(doc, min * 2, min)
+        assertTrue("PDF ${padded.totalBytes} bytes", padded.reached && padded.totalBytes in min * 1024L..min * 2000L)
+        assertEquals(PdfOutcome.TEXT_KEPT, padded.outcome)
+        repo.delete(doc.id)
+    }
+
+    /** Editing pages, or a size too small for text and photos, still works by drawing the pages. */
+    @Test
+    fun editedOrVerySmallPdfIsSavedAsPictures() {
+        var doc = imported(makePhotoPdf("Edited form", 3), "Edited form")
+        val tiny = export(doc, 12)
+        Log.i("SizeScan", "tiny ${tiny.totalBytes} ${tiny.outcome} reached=${tiny.reached}")
+        assertTrue("PDF ${tiny.totalBytes} bytes", tiny.reached && tiny.totalBytes <= 12_000)
+
+        repo.rotatePage(doc.id, doc.pages[1])
+        doc = repo.get(doc.id)!!
+        assertEquals(null, doc.source)
+        assertEquals(3, doc.pages.size)
+        val r = export(doc, 200)
+        assertEquals(null, r.outcome)
+        assertTrue("PDF ${r.totalBytes} bytes", r.reached && r.totalBytes <= 200_000)
+        repo.delete(doc.id)
     }
 
     @Test

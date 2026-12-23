@@ -10,6 +10,7 @@ import android.net.Uri
 import android.util.LruCache
 import androidx.exifinterface.media.ExifInterface
 import io.github.hyunjunghoon.docscan.core.PageEncoder
+import io.github.hyunjunghoon.docscan.core.PageStyle
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
@@ -27,9 +28,34 @@ object Images {
         val long = max(src.width, src.height)
         if (long <= maxLongSide) return src
         val f = maxLongSide.toFloat() / long
-        val out = Bitmap.createScaledBitmap(src, max(1, (src.width * f).roundToInt()), max(1, (src.height * f).roundToInt()), true)
+        val out = resize(src, max(1, (src.width * f).roundToInt()), max(1, (src.height * f).roundToInt()))
         if (out !== src) src.recycle()
         return out
+    }
+
+    /**
+     * Scales [src] (which stays usable) down to [width] x [height]. Bitmap scaling only looks at the nearest
+     * four pixels, so big reductions go in halves; otherwise thin strokes of letters get lost.
+     */
+    fun resize(src: Bitmap, width: Int, height: Int): Bitmap {
+        var b = src
+        fun step(w: Int, h: Int) {
+            val next = Bitmap.createScaledBitmap(b, w, h, true)
+            if (next !== b && b !== src) b.recycle()
+            b = next
+        }
+        while (b.width >= 2 * width && b.height >= 2 * height) step(b.width / 2, b.height / 2)
+        if (b.width != width || b.height != height) step(width, height)
+        return b
+    }
+
+    /** Decodes a JPEG held in memory so that its long side is at most [maxLongSide] pixels; null if unreadable. */
+    fun decodeSampled(data: ByteArray, maxLongSide: Int): Bitmap? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(data, 0, data.size, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        val opts = BitmapFactory.Options().apply { inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight, maxLongSide) }
+        return BitmapFactory.decodeByteArray(data, 0, data.size, opts)?.let { scaleDown(it, maxLongSide) }
     }
 
     /** Decodes [file] so that its long side is at most [maxLongSide] pixels. */
@@ -103,18 +129,33 @@ object ThumbCache {
     }
 }
 
-/** Encodes a stored page at a working resolution of at most [maxLongSide] pixels. */
-class AndroidPageEncoder(private val file: File, private val maxLongSide: Int = 2480) : PageEncoder {
+/** Encodes a bitmap that is decoded when it is first needed. */
+abstract class BitmapEncoder : PageEncoder {
     private var base: Bitmap? = null
     private var scaled: Bitmap? = null
     private var scaledFor = -1f
 
+    protected abstract fun decode(): Bitmap
+
+    private fun base(): Bitmap = base ?: decode().also { base = it }
+
+    override val longSide: Int get() = base().let { max(it.width, it.height) }
+
+    override val style: PageStyle by lazy {
+        val b = base()
+        val f = minOf(1f, PageStyle.SAMPLE_SIDE.toFloat() / max(b.width, b.height))
+        val small = Images.resize(b, max(1, (b.width * f).roundToInt()), max(1, (b.height * f).roundToInt()))
+        val pixels = IntArray(small.width * small.height)
+        small.getPixels(pixels, 0, small.width, 0, 0, small.width, small.height)
+        PageStyle.of(pixels, small.width, small.height).also { if (small !== b) small.recycle() }
+    }
+
     override fun encode(scale: Float, quality: Int): ByteArray {
-        val b = base ?: Images.decodeSampled(file, maxLongSide).also { base = it }
+        val b = base()
         val bmp = if (scale >= 0.999f) b else {
             if (scaledFor != scale) {
                 scaled?.let { if (it !== b) it.recycle() }
-                scaled = Bitmap.createScaledBitmap(b, max(1, (b.width * scale).roundToInt()), max(1, (b.height * scale).roundToInt()), true)
+                scaled = Images.resize(b, max(1, (b.width * scale).roundToInt()), max(1, (b.height * scale).roundToInt()))
                 scaledFor = scale
             }
             scaled!!
@@ -129,4 +170,9 @@ class AndroidPageEncoder(private val file: File, private val maxLongSide: Int = 
         base = null
         scaledFor = -1f
     }
+}
+
+/** Encodes a stored page at a working resolution of at most [maxLongSide] pixels. */
+class AndroidPageEncoder(private val file: File, private val maxLongSide: Int = 2480) : BitmapEncoder() {
+    override fun decode(): Bitmap = Images.decodeSampled(file, maxLongSide)
 }

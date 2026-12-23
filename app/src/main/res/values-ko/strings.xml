@@ -33,6 +33,11 @@
     <string name="export_working">%2$d쪽 중 %1$d쪽 최적화 중…</string>
     <string name="export_done_title">파일 준비 완료</string>
     <string name="export_size_with_limit">%1$s (제한 %2$s)</string>
+    <string name="export_current_size">현재 용량: %1$s</string>
+    <string name="export_size_change">%1$s → %2$s</string>
+    <string name="export_pdf_unchanged">이미 제한 용량 안에 있는 PDF라서 그대로 두었어요.</string>
+    <string name="export_pdf_text_kept">글자는 그대로 선택하고 검색할 수 있어요.</string>
+    <string name="export_pdf_pictures">이 용량에 맞추려고 페이지를 이미지로 저장했어요. 글자는 선택할 수 없어요.</string>
     <string name="export_not_reached">읽을 수 있는 화질로는 %1$s 이하로 줄일 수 없어요. 페이지를 줄이거나 제한을 늘려 보세요.</string>
     <string name="action_share">공유</string>
     <string name="action_save">기기에 저장</string>
