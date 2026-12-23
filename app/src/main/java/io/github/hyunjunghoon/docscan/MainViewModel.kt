@@ -58,7 +58,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val _messages = MutableSharedFlow<UiMessage>(extraBufferCapacity = 8)
     val messages: SharedFlow<UiMessage> = _messages
 
-    /** Document whose size choices should open by themselves: the user picked a PDF to make it smaller. */
+    /** Document whose size choices should open by themselves: one PDF or photo was picked to make it smaller. */
     private val _askSize = MutableStateFlow<String?>(null)
     val askSize: StateFlow<String?> = _askSize
 
@@ -95,6 +95,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val lastMinKb: Int?
         get() = prefs.getInt(KEY_MIN, 0).takeIf { it > 0 }
 
+    /** On a fresh install a single photo is offered as a smaller photo instead of a PDF in original quality. */
+    val nothingExportedYet: Boolean
+        get() = !prefs.contains(KEY_FORMAT)
+
     /** Size to offer first for a PDF that was picked to be made smaller: the last one used for a PDF. */
     val pdfLimitKb: Int
         get() = lastLimitKb?.takeIf { lastFormat == ExportFormat.PDF } ?: DEFAULT_PDF_KB
@@ -120,11 +124,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun importImages(uris: List<Uri>, intoDocId: String?, fromScanner: Boolean) {
         viewModelScope.launch {
             // Serialized so two imports into one document can't pick the same page numbers.
-            importLock.withLock { doImport(uris, intoDocId, fromScanner) }
+            importLock.withLock { doImport(uris, intoDocId, fromScanner, askSize = !fromScanner && intoDocId == null && uris.size == 1) }
         }
     }
 
-    private suspend fun doImport(uris: List<Uri>, intoDocId: String?, fromScanner: Boolean) {
+    private suspend fun doImport(uris: List<Uri>, intoDocId: String?, fromScanner: Boolean, askSize: Boolean) {
         _busy.value = true
         try {
             val id = withContext(Dispatchers.IO) {
@@ -141,7 +145,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
             _docs.value = withContext(Dispatchers.IO) { repo.list() }
             // Don't pull the user back into a document they already left.
-            if (id != null && (_openDocId.value == null || _openDocId.value == id)) _openDocId.value = id
+            if (id != null && (_openDocId.value == null || _openDocId.value == id)) {
+                _openDocId.value = id
+                if (askSize) _askSize.value = id
+            }
         } finally {
             _busy.value = false
         }
@@ -165,7 +172,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             }
             importLock.withLock {
                 pdfs.forEach { doImportPdf(it, null, askSize = uris.size == 1) }
-                if (images.isNotEmpty()) doImport(images, null, fromScanner = false)
+                if (images.isNotEmpty()) doImport(images, null, fromScanner = false, askSize = uris.size == 1)
             }
         }
     }
@@ -348,6 +355,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         internal const val REVIEW_AFTER_EXPORTS = 1
         /** Most upload forms that limit PDFs ask for this. */
         private const val DEFAULT_PDF_KB = 200
+        internal const val DEFAULT_PHOTO_KB = 100
         private const val KEY_THEME = "theme"
         private const val KEY_HELP_SEEN = "help_seen"
     }

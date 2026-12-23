@@ -109,11 +109,13 @@ fun AppRoot(vm: MainViewModel) {
 
     var showExportSheet by rememberSaveable { mutableStateOf(false) }
     var showHelp by rememberSaveable { mutableStateOf(vm.helpPending) }
+    var photoPicked by rememberSaveable { mutableStateOf(false) }
     val askSize by vm.askSize.collectAsStateWithLifecycle()
     LaunchedEffect(askSize, doc?.id) {
         if (askSize != null && askSize == doc?.id) {
-            // A PDF shared into a fresh install: the task comes first, the guide waits for the next start.
+            // A file shared into a fresh install: the task comes first, the guide waits for the next start.
             showHelp = false
+            photoPicked = doc?.source == null
             showExportSheet = true
             vm.askSizeShown()
         }
@@ -133,7 +135,7 @@ fun AppRoot(vm: MainViewModel) {
             onAddScan = { startScan(doc.id) },
             onAddPhotos = { pickPhotos(doc.id) },
             onAddPdf = { pickPdf(doc.id) },
-            onExport = { showExportSheet = true },
+            onExport = { photoPicked = false; showExportSheet = true },
             busy = busy,
             onRotatePage = { vm.rotatePage(doc.id, it) },
             onMovePage = { page, by -> vm.movePage(doc.id, page, by) },
@@ -180,9 +182,10 @@ fun AppRoot(vm: MainViewModel) {
 
     if (showExportSheet && doc != null) {
         val pdf = doc.source != null
+        val firstPhoto = photoPicked && vm.nothingExportedYet
         ExportSheet(
-            initialFormat = if (pdf) ExportFormat.PDF else vm.lastFormat,
-            initialLimitKb = if (pdf) vm.pdfLimitKb else vm.lastLimitKb,
+            initialFormat = if (pdf) ExportFormat.PDF else if (firstPhoto) ExportFormat.JPG else vm.lastFormat,
+            initialLimitKb = if (pdf) vm.pdfLimitKb else if (firstPhoto) MainViewModel.DEFAULT_PHOTO_KB else vm.lastLimitKb,
             initialMinKb = if (pdf) vm.pdfMinKb else vm.lastMinKb,
             currentBytes = doc.originalBytes,
             onDismiss = { showExportSheet = false },
