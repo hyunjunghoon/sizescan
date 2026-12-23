@@ -195,9 +195,16 @@ class DocRepository(private val context: Context) {
         File(dir, META).takeIf { it.exists() }?.inputStream()?.use { load(it) }
     }
 
+    /** Replaces the file in one step, so it is never half written. Does nothing once the document is deleted. */
     private fun editMeta(dir: File, change: Properties.() -> Unit) {
-        val p = readMeta(dir).apply(change)
-        File(dir, META).outputStream().use { p.store(it, null) }
+        val next = File(dir, "$META.tmp")
+        try {
+            val p = readMeta(dir).apply(change)
+            next.outputStream().use { p.store(it, null) }
+            next.renameTo(File(dir, META))
+        } catch (e: IOException) {
+            Log.w("SizeScan", "Document details not saved", e)
+        }
     }
 
     companion object {

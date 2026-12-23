@@ -146,11 +146,16 @@ class Exporter(private val context: Context) {
                     // Counted in pictures; shown as pages like everywhere else.
                     onProgress(if (total == 0) 0 else done * pages / total, pages)
                 }
+                if (result == null) Log.i(TAG, "PDF can't get from $size to $limit bytes with its text")
                 result?.let { r ->
                     out.outputStream().buffered().use(r::writeTo)
                     if (r.hasText) PdfOutcome.TEXT_KEPT else PdfOutcome.SMALLER
                 }
-            }?.takeIf { out.length() in floor..limit && PdfPages.lookSame(source, out) }
+            }?.takeIf {
+                (out.length() in floor..limit && PdfPages.lookSame(source, out)).also { ok ->
+                    if (!ok) Log.w(TAG, "PDF looks different after shrinking; pages are drawn instead")
+                }
+            }
         } catch (e: Exception) {
             Log.w(TAG, "PDF text not kept", e)
             null
