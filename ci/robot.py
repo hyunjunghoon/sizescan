@@ -370,14 +370,16 @@ def monkey(seed):
            f'--throttle 100 --pct-syskeys 2 --pct-appswitch 4 --pct-anyevent 0 -v {EVENTS}')
     with open('monkey.txt', 'w') as f:
         p = subprocess.Popen(['adb', 'shell', cmd], stdout=f, stderr=subprocess.STDOUT)
-    size, moved = 0, time.time()
-    while p.poll() is None and time.time() - t0 < 1500:
+    sent, moved = 0, time.time()
+    while p.poll() is None:
         time.sleep(3)
-        n = os.path.getsize('monkey.txt')
-        if n != size:
-            size, moved = n, time.time()
+        log = open('monkey.txt', encoding='utf-8', errors='replace').read()
+        n = int((re.findall(r'Sending event #(\d+)', log) or [0])[-1])  # One line for every 100 events.
+        if n != sent:
+            sent, moved = n, time.time()
         elif time.time() - moved > 90:
-            say(f'random taps, seed {seed}: nothing for 90 s')
+            say(f'random taps, seed {seed}: stuck after event {n}, {len(log)} characters of output')
+            print(log[-3000:], flush=True)
             stuck()
             sh('pkill -9 -f com.android.commands.monkey')
             p.kill()
