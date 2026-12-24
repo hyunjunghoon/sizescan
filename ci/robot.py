@@ -1,0 +1,268 @@
+"""Drives the store build from outside, like Play's pre-launch robot: no test code inside the app.
+
+1. Offline: "Compress PDF", pick a file in the system picker, "Create file", "Save to device", then check the saved PDF.
+2. Offline: an image shared from another app.
+3. Online with Google's demo ads: random taps.
+Fails on a crash, an "app not responding" or a wrong result. Needs adb, pypdf and pillow.
+"""
+import io, os, re, subprocess, sys, time
+import xml.etree.ElementTree as ET
+from PIL import Image, ImageDraw, ImageFilter
+from pypdf import PdfReader
+
+PKG = 'com.tallowbird.sizescan'
+ACT = f'{PKG}/io.github.hyunjunghoon.docscan.MainActivity'
+OUT = 'robot-out'
+API = int(sys.argv[1])
+SEEDS = [int(s) for s in (sys.argv[2] if len(sys.argv) > 2 else '11,22,33').split(',')]
+EVENTS = int(sys.argv[3]) if len(sys.argv) > 3 else 3000
+os.makedirs(OUT, exist_ok=True)
+problems = []
+
+
+def adb(*a, timeout=180, raw=False):
+    p = subprocess.run(['adb', *a], capture_output=True, timeout=timeout)
+    return p.stdout if raw else (p.stdout + p.stderr).decode('utf-8', 'replace')
+
+
+def sh(cmd, timeout=180):
+    return adb('shell', cmd, timeout=timeout)
+
+
+def say(*a):
+    print(f'[api {API}]', *a, flush=True)
+
+
+def shot(name):
+    try:
+        im = Image.open(io.BytesIO(adb('exec-out', 'screencap', '-p', raw=True))).convert('RGB')
+        im.thumbnail((540, 1100))
+        im.save(f'{OUT}/{name}.jpg', quality=80)
+    except Exception as e:
+        say('screenshot failed', name, e)
+
+
+def nodes():
+    for _ in range(5):
+        sh('uiautomator dump /sdcard/ui.xml')
+        x = sh('cat /sdcard/ui.xml')
+        try:
+            return [n for n in ET.fromstring(x[x.index('<'):x.rindex('>') + 1]).iter('node')]
+        except Exception:
+            time.sleep(1.5)
+    return []
+
+
+def label(n):
+    return (n.get('text') or '').strip() or (n.get('content-desc') or '').strip()
+
+
+def find(pattern, ns=None):
+    for n in nodes() if ns is None else ns:
+        if re.search(pattern, label(n), re.I):
+            x0, y0, x1, y1 = map(int, re.findall(r'\d+', n.get('bounds')))
+            if x1 > x0 and y1 > y0:
+                return (x0 + x1) // 2, (y0 + y1) // 2, label(n)
+    return None
+
+
+def tap(pattern, timeout=40, optional=False):
+    end = time.time() + timeout
+    while time.time() < end:
+        hit = find(pattern)
+        if hit:
+            sh(f'input tap {hit[0]} {hit[1]}')
+            say('tap', repr(hit[2]))
+            time.sleep(2)
+            return hit
+        # A slow emulator, not our app.
+        wait = find(r'^(Wait|Close app)$')
+        if wait:
+            say('system dialog on screen:', [label(n) for n in nodes() if label(n)][:4])
+            sh(f'input tap {wait[0]} {wait[1]}')
+        time.sleep(1)
+    if optional:
+        return None
+    shot('stuck')
+    say('on screen:', [label(n) for n in nodes() if label(n)][:40])
+    raise RuntimeError(f'not found on screen: {pattern}')
+
+
+def crashed(stage):
+    log = adb('logcat', '-d', '-b', 'crash') + adb('logcat', '-d', '-b', 'events', '-s', 'am_crash', 'am_anr')
+    hits = [l for l in log.splitlines() if PKG in l and re.search(r'Process: |>>> |am_crash|am_anr', l)]
+    if hits:
+        problems.append(f'{stage}: {hits[:3]}')
+        say('CRASH/ANR in', stage)
+        print(log[-6000:], flush=True)
+    adb('logcat', '-b', 'all', '-c')
+    return bool(hits)
+
+
+def network(on):
+    for c in ('wifi', 'data'):
+        sh(f'svc {c} {"enable" if on else "disable"}')
+    if API >= 30:
+        sh(f'cmd connectivity airplane-mode {"disable" if on else "enable"}')
+    time.sleep(4)
+
+
+def scan_files():
+    if API >= 29:
+        sh('content call --uri content://media --method scan_volume --arg external_primary')
+    else:
+        for f in ('Download/robot-sample.pdf', 'Pictures/robot-photo.jpg'):
+            sh(f'am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/{f}')
+    time.sleep(3)
+
+
+def samples():
+    """A 6-page PDF: real text plus a detailed colour picture on every page, about 3 MB."""
+    import random
+    objs = [b'<</Type/Catalog/Pages 2 0 R>>', b'', b'<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>']
+    kids = []
+    for i in range(6):
+        rnd = random.Random(i)
+        im = Image.effect_noise((1500, 1000), 60).convert('RGB')
+        d = ImageDraw.Draw(im, 'RGBA')
+        for _ in range(60):
+            x, y, r = rnd.randrange(1500), rnd.randrange(1000), rnd.randrange(20, 220)
+            d.ellipse((x - r, y - r, x + r, y + r), fill=tuple(rnd.randrange(256) for _ in range(3)) + (110,))
+        b = io.BytesIO()
+        im.filter(ImageFilter.GaussianBlur(0.7)).save(b, 'JPEG', quality=88)
+        if i == 0:
+            im.save('robot-photo.jpg', quality=92)
+        j = b.getvalue()
+        text = ''.join(f'1 0 0 1 50 {800 - 18 * k} Tm (Page {i + 1} line {k + 1}: name, address and declaration) Tj ' for k in range(20))
+        c = f'BT /F 12 Tf {text}ET q 480 0 0 320 50 60 cm /I Do Q'.encode()
+        n = len(objs) + 1
+        kids.append(n)
+        objs += [
+            f'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F 3 0 R>>/XObject<</I {n + 1} 0 R>>>>/Contents {n + 2} 0 R>>'.encode(),
+            f'<</Type/XObject/Subtype/Image/Width 1500/Height 1000/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length {len(j)}>>stream\n'.encode() + j + b'\nendstream',
+            f'<</Length {len(c)}>>stream\n'.encode() + c + b'\nendstream',
+        ]
+    objs[1] = ('<</Type/Pages/Count 6/Kids[%s]>>' % ' '.join(f'{k} 0 R' for k in kids)).encode()
+    out, pos = b'%PDF-1.4\n', []
+    for i, o in enumerate(objs):
+        pos.append(len(out))
+        out += f'{i + 1} 0 obj'.encode() + o + b'\nendobj\n'
+    x = len(out)
+    out += f'xref\n0 {len(objs) + 1}\n0000000000 65535 f \n'.encode() + b''.join(b'%010d 00000 n \n' % p for p in pos)
+    out += f'trailer<</Size {len(objs) + 1}/Root 1 0 R>>\nstartxref\n{x}\n%%EOF'.encode()
+    open('robot-sample.pdf', 'wb').write(out)
+    return len(out)
+
+
+def start():
+    say(sh(f'am start -W -n {ACT}').strip().splitlines()[-1:])
+    time.sleep(4)
+
+
+def compress_flow(size):
+    start()
+    shot('1_start')
+    if not find(r'^Compress PDF$') or find(r'^(OK|Got it|Close)$'):
+        tap(r'^(OK|Got it|Close|Start)$', timeout=8, optional=True)
+    tap(r'^Compress PDF$')
+    time.sleep(3)
+    if not find(r'robot-sample'):
+        shot('2_picker')
+        tap(r'^Show roots$', timeout=10, optional=True)
+        tap(r'^Downloads?$', timeout=10, optional=True)
+    tap(r'robot-sample')
+    tap(r'^Create file$', timeout=90)
+    end = time.time() + 180
+    while time.time() < end and not find(r'^Save to device$'):
+        time.sleep(2)
+    shot('3_result')
+    texts = [label(n) for n in nodes() if label(n)]
+    say('result:', texts[:14])
+    if not any('→' in t for t in texts):
+        problems.append(f'no before/after size on the result: {texts[:14]}')
+    if not any('Text can still be selected' in t for t in texts):
+        problems.append(f'text was not kept: {texts[:14]}')
+    before = set(sh('ls /sdcard/Download').split('\n'))
+    tap(r'^Save to device$')
+    tap(r'^SAVE$')
+    time.sleep(4)
+    shot('4_saved')
+    listing = sh('ls -l /sdcard/Download')
+    new = [f.strip() for f in sh('ls /sdcard/Download').split('\n') if f not in before and f.strip()]
+    say('new files:', new)
+    if not new:
+        problems.append(f'nothing was saved: {listing}')
+        return
+    adb('pull', f'/sdcard/Download/{new[0]}', 'saved.pdf')
+    n = os.path.getsize('saved.pdf')
+    r, s = PdfReader('saved.pdf'), PdfReader('robot-sample.pdf')
+    same = [a.extract_text() == b.extract_text() for a, b in zip(r.pages, s.pages)]
+    say(f'saved PDF: {size} -> {n} bytes, pages {len(r.pages)}, same text {all(same)}')
+    if n > 200_000 or len(r.pages) != 6 or not all(same):
+        problems.append(f'wrong file: {n} bytes, {len(r.pages)} pages, same text {same}')
+
+
+def share_flow():
+    rows = sh('content query --uri content://media/external/images/media --projection _id:_display_name')
+    m = re.search(r'_id=(\d+), _display_name=robot-photo', rows)
+    if not m:
+        say('photo not in the media list, share step skipped:', rows[:200])
+        return
+    sh('input keyevent KEYCODE_HOME')
+    say(sh(f'am start -W -a android.intent.action.SEND -t image/jpeg --grant-read-uri-permission '
+           f'--eu android.intent.extra.STREAM content://media/external/images/media/{m.group(1)} -n {ACT}').strip().splitlines()[:2])
+    end = time.time() + 40
+    while time.time() < end and not find(r'^Create file$'):
+        time.sleep(2)
+    shot('5_shared')
+    hit = tap(r'^Create file$', timeout=5, optional=True)
+    end = time.time() + 60
+    while hit and time.time() < end and not find(r'^Save to device$'):
+        time.sleep(2)
+    shot('6_shared_result')
+    say('shared photo:', [label(n) for n in nodes() if label(n)][:14])
+    if not hit:
+        problems.append('shared photo: the size sheet did not open')
+
+
+def monkey(seed):
+    start()
+    t0 = time.time()
+    out = sh(f'monkey -p {PKG} -s {seed} --throttle 100 --pct-syskeys 2 --pct-appswitch 4 --pct-anyevent 0 -v {EVENTS}', timeout=1500)
+    done = re.search(r'Events injected: (\d+)', out)
+    say(f'random taps, seed {seed}:', done.group(0) if done else out[-600:], f'in {time.time() - t0:.0f} s')
+    bad = [l for l in out.splitlines() if re.search(r'// CRASH|// NOT RESPONDING|aborted due to error', l)]
+    if bad or not done or int(done.group(1)) != EVENTS:
+        problems.append(f'random taps, seed {seed}: {bad[:3]}')
+        print(out[-5000:], flush=True)
+    shot(f'7_monkey_{seed}')
+
+
+adb('logcat', '-b', 'all', '-c')
+adb('logcat', '-G', '8M')
+# The switch Google's own test devices have: the app shows demo ads there.
+sh('settings put system firebase.test.lab true')
+say('test device switch:', sh('settings get system firebase.test.lab').strip())
+size = samples()
+adb('push', 'robot-sample.pdf', '/sdcard/Download/robot-sample.pdf')
+sh('mkdir -p /sdcard/Pictures')
+adb('push', 'robot-photo.jpg', '/sdcard/Pictures/robot-photo.jpg')
+scan_files()
+for name, step in (('compress', lambda: compress_flow(size)), ('share', share_flow)):
+    try:
+        network(False)
+        step()
+    except Exception as e:
+        problems.append(f'{name}: {e}')
+    crashed(name)
+network(True)
+time.sleep(10)
+for seed in SEEDS:
+    try:
+        monkey(seed)
+    except Exception as e:
+        problems.append(f'random taps {seed}: {e}')
+    crashed(f'random taps {seed}')
+say('memory:', ' '.join(sh(f'dumpsys meminfo {PKG} | grep -E "TOTAL PSS|TOTAL:"').split())[:120])
+say('PROBLEMS' if problems else 'ALL GOOD', *problems)
+sys.exit(1 if problems else 0)
