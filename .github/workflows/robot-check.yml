@@ -4,6 +4,11 @@ name: Robot check
 # report when that stays empty. Same code as the bundle, but with Google's demo ad IDs.
 on:
   workflow_dispatch:
+    inputs:
+      heap:
+        description: Also take a heap dump and list what stays in memory
+        type: boolean
+        default: false
   push:
     branches: [robot-check, 'robot-check-*']
 
@@ -46,7 +51,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { api: 26, arch: x86, ram: 2048M }
           - { api: 30, arch: x86_64, ram: 2048M }
+          - { api: 34, arch: x86_64, ram: 4096M }
+          - { api: 36, arch: x86_64, ram: 4096M }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -69,7 +77,7 @@ jobs:
           disable-animations: true
           script: |
             adb install -r robot.apk
-            HEAP=1 python3 ci/robot.py ${{ matrix.api }} 11,22,33,44 3000
+            HEAP=${{ inputs.heap && '1' || '' }} python3 ci/robot.py ${{ matrix.api }}
       - name: What stays in memory
         if: always()
         run: |
