@@ -374,6 +374,10 @@ def monkey(seed):
     # Trouble in other apps of a slow emulator must not end the run; ours is read from the system log.
     cmd = (f'monkey -p {PKG} -s {seed} --ignore-crashes --ignore-timeouts --ignore-security-exceptions '
            f'--throttle 100 --pct-syskeys 2 --pct-appswitch 4 --pct-anyevent 0 -v {EVENTS}')
+    if API == 29:
+        # No MENU key here: Android 10 itself stops answering keys once an empty menu opens, and the full-screen
+        # page of the ads library still opens one (ours does not, see reopen_flow). Phones do not have this key.
+        cmd = cmd.replace('--pct-syskeys', '--pct-majornav 0 --pct-syskeys')
     with open('monkey.txt', 'w') as f:
         p = subprocess.Popen(['adb', 'shell', cmd], stdout=f, stderr=subprocess.STDOUT)
     sent, moved = 0, time.time()
