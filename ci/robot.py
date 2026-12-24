@@ -1,7 +1,7 @@
 """Drives the store build from outside, like Play's pre-launch robot: no test code inside the app.
 
 1. Offline: "Compress PDF", pick a file in the system picker, "Create file", "Save to device", then check the saved PDF.
-2. Offline: a PDF shared into the app, and one photo picked with "Photos".
+2. Offline: a PDF shared into the app, one photo picked with "Photos", and the app opened again and again.
 3. Online with Google's demo ads: random taps.
 Fails on a crash, an "app not responding" or a wrong result. Needs adb, pypdf and pillow.
 """
@@ -224,9 +224,24 @@ def samples():
     return len(out)
 
 
-def start():
-    say(sh(f'am start -W -n {ACT}').strip().splitlines()[-1:])
+def start(how=''):
+    """Opens the app exactly as its launcher icon does."""
+    say(sh(f'am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER {how or "-f 0x10200000"} -n {ACT}').strip().splitlines()[-1:])
     time.sleep(4)
+
+
+def reopen_flow():
+    """First opened with "Open" in the Play Store, later from its icon: it must stay one screen."""
+    sh(f'am force-stop {PKG}')
+    start(f'-f 0x10000000 -p {PKG}')  # The store names the package in its intent, the icon does not.
+    for _ in range(5):
+        sh('input keyevent KEYCODE_HOME')
+        time.sleep(1.5)
+        start()
+    n = len(set(re.findall(r'Hist\s+#\d+: ActivityRecord\{(\w+) [^}]*MainActivity', sh('dumpsys activity activities'))))
+    say('opened from the store, then 5 times from the icon: screens open =', n)
+    if n != 1:
+        problems.append(f'reopening the app piled up {n} screens')
 
 
 def old_flow():
@@ -368,7 +383,7 @@ adb('push', 'robot-photo.jpg', '/sdcard/Pictures/robot-photo.jpg')
 if API < 33:  # Pickers before Android 13 may open in Downloads.
     adb('push', 'robot-photo.jpg', '/sdcard/Download/robot-photo.jpg')
 scan_files()
-for name, step in (('compress', lambda: compress_flow(size)), ('share', share_flow), ('photo', photo_flow)):
+for name, step in (('compress', lambda: compress_flow(size)), ('share', share_flow), ('photo', photo_flow), ('reopen', reopen_flow)):
     if OLD:
         continue
     try:
