@@ -26,6 +26,32 @@ class AdsConfigTest {
         )
     }
 
+    /** Destroying a banner before its request is answered makes the ads library keep it and its screen forever. */
+    @Test
+    fun bannerIsDestroyedOnceAfterItsAnswer() {
+        var destroyed = 0
+        fun banner(): BannerEnd {
+            destroyed = 0
+            return BannerEnd { destroyed++ }
+        }
+
+        banner().run {
+            closed()
+            assertEquals("left before the ad came", 0, destroyed)
+            answered()
+            assertEquals(1, destroyed)
+            answered()
+            assertEquals("only once", 1, destroyed)
+        }
+        banner().run {
+            answered()
+            answered() // The library may load a new ad into the same banner.
+            assertEquals("still on screen", 0, destroyed)
+            closed()
+            assertEquals(1, destroyed)
+        }
+    }
+
     /** Robots of the pre-launch report get Google's demo ads; people's phones are not affected. */
     @Test
     fun googleTestDevicesGetDemoAds() {

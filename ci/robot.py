@@ -1,7 +1,7 @@
 """Drives the store build from outside, like Play's pre-launch robot: no test code inside the app.
 
 1. Offline: "Compress PDF", pick a file in the system picker, "Create file", "Save to device", then check the saved PDF.
-2. Offline: a PDF shared into the app, and one photo picked with "Photos".
+2. Offline: a PDF shared into the app, one photo picked with "Photos", and the app opened again and again.
 3. Online with Google's demo ads: random taps.
 Fails on a crash, an "app not responding" or a wrong result. Needs adb, pypdf and pillow.
 """
@@ -19,9 +19,6 @@ EVENTS = int(sys.argv[3]) if len(sys.argv) > 3 else 3000
 os.makedirs(OUT, exist_ok=True)
 problems = []
 OLD = []
-# Seen in earlier versions too (docs/qa-log.md, 2026-12-24): reported, but not a reason to fail the run.
-KNOWN = {'Expected BringIntoViewRequester to not be used before parents are placed':
-         'Compose 1.8 crash when keyboard focus moves into a list that is not laid out yet'}
 
 
 def adb(*a, timeout=180, raw=False):
@@ -146,11 +143,6 @@ def crashed(stage):
     crash = adb('logcat', '-d', '-b', 'crash')
     log = crash + adb('logcat', '-d', '-b', 'events', '-s', 'am_crash', 'am_anr')
     hits = [l for l in log.splitlines() if PKG in l and re.search(r'Process: |>>> |am_crash|am_anr', l)]
-    known = next((why for text, why in KNOWN.items() if text in crash), None)
-    if hits and known and crash.count('FATAL EXCEPTION') == 1 and 'am_anr' not in log:
-        say('known issue in', stage + ':', known)
-        adb('logcat', '-b', 'all', '-c')
-        return True
     if hits:
         problems.append(f'{stage}: {[h[:160] for h in hits[:3]]}')
         say('CRASH/ANR in', stage)
@@ -224,9 +216,24 @@ def samples():
     return len(out)
 
 
-def start():
-    say(sh(f'am start -W -n {ACT}').strip().splitlines()[-1:])
+def start(how=''):
+    """Opens the app exactly as its launcher icon does."""
+    say(sh(f'am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER {how or "-f 0x10200000"} -n {ACT}').strip().splitlines()[-1:])
     time.sleep(4)
+
+
+def reopen_flow():
+    """First opened with "Open" in the Play Store, later from its icon: it must stay one screen."""
+    sh(f'am force-stop {PKG}')
+    start(f'-f 0x10000000 -p {PKG}')  # The store names the package in its intent, the icon does not.
+    for _ in range(5):
+        sh('input keyevent KEYCODE_HOME')
+        time.sleep(1.5)
+        start()
+    n = len(set(re.findall(r'Hist\s+#\d+: ActivityRecord\{(\w+) [^}]*MainActivity', sh('dumpsys activity activities'))))
+    say('opened from the store, then 5 times from the icon: screens open =', n)
+    if n != 1:
+        problems.append(f'reopening the app piled up {n} screens')
 
 
 def old_flow():
@@ -330,7 +337,10 @@ def share_flow():
 def memory(stage):
     """What the app holds on to: a rising number of activities, views or web views means a leak."""
     sh('input keyevent KEYCODE_HOME')
-    time.sleep(6)
+    time.sleep(15)  # Ads still on the way arrive, or give up.
+    for _ in range(2):  # Ask the app to collect garbage first (images without the Play Store allow it).
+        sh(f'su 0 kill -10 $(pidof {PKG})')
+        time.sleep(3)
     x = sh(f'dumpsys meminfo {PKG}')
     get = lambda k: (re.search(rf'{k}:\s*(\d+)', x) or [0, '?'])[1]
     say(f'memory after {stage}: total {get("TOTAL PSS") if "TOTAL PSS" in x else get("TOTAL")} KB, java {get("Java Heap")}, native {get("Native Heap")}, '
@@ -338,7 +348,8 @@ def memory(stage):
 
 
 def monkey(seed):
-    sh(f'am force-stop {PKG}')  # Every round starts from the same place, whatever the one before left in memory.
+    if not os.environ.get('HEAP'):  # Every round starts from the same place, except when memory is what we look at.
+        sh(f'am force-stop {PKG}')
     start()
     t0 = time.time()
     # Trouble in other apps of a slow emulator must not end the run; ours is read from the system log.
@@ -364,7 +375,7 @@ adb('push', 'robot-photo.jpg', '/sdcard/Pictures/robot-photo.jpg')
 if API < 33:  # Pickers before Android 13 may open in Downloads.
     adb('push', 'robot-photo.jpg', '/sdcard/Download/robot-photo.jpg')
 scan_files()
-for name, step in (('compress', lambda: compress_flow(size)), ('share', share_flow), ('photo', photo_flow)):
+for name, step in (('compress', lambda: compress_flow(size)), ('share', share_flow), ('photo', photo_flow), ('reopen', reopen_flow)):
     if OLD:
         continue
     try:

@@ -9,8 +9,9 @@ import android.os.SystemClock
 import android.provider.Settings
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.RememberObserver
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -19,6 +20,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.google.ads.mediation.admob.AdMobAdapter
 import com.google.android.gms.ads.AdError
+import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
@@ -178,25 +180,79 @@ object Ads {
 
     /** Shows an interstitial if one is loaded and the frequency cap allows it. */
     fun maybeShowInterstitial(activity: Activity) {
+        val app = activity.applicationContext // The callback below outlives the screen, so it must not hold it.
         val ad = interstitial
         val now = SystemClock.elapsedRealtime()
         if (ad == null || (lastShownAt != 0L && now - lastShownAt < MIN_INTERSTITIAL_GAP_MS)) {
-            preloadInterstitial(activity.applicationContext)
+            preloadInterstitial(app)
             return
         }
         interstitial = null
         ad.fullScreenContentCallback = object : FullScreenContentCallback() {
             override fun onAdDismissedFullScreenContent() {
                 lastShownAt = SystemClock.elapsedRealtime()
-                preloadInterstitial(activity.applicationContext)
+                preloadInterstitial(app)
             }
 
             override fun onAdFailedToShowFullScreenContent(error: AdError) {
-                preloadInterstitial(activity.applicationContext)
+                preloadInterstitial(app)
             }
         }
         ad.show(activity)
     }
+}
+
+/**
+ * Destroys a banner once it is both off the screen and done with its request.
+ *
+ * A banner destroyed while its request is still on the way is never let go by the ads library (24.4.0): the ad
+ * arrives, and a static list keeps it together with the closed screen, some 2 to 3 MB each time. Seen in a heap
+ * dump after quickly leaving the home screen many times (docs/qa-log.md, 2026-12-24).
+ */
+internal class BannerEnd(private val destroy: () -> Unit) {
+    private var answered = false
+    private var closed = false
+    private var destroyed = false
+
+    /** The request was answered, with an ad or with an error. */
+    fun answered() {
+        answered = true
+        finish()
+    }
+
+    /** The banner is off the screen for good. */
+    fun closed() {
+        closed = true
+        finish()
+    }
+
+    private fun finish() {
+        if (!answered || !closed || destroyed) return
+        destroyed = true
+        destroy()
+    }
+}
+
+/** A banner that asks for its ad when it is created and cleans up after itself when it leaves the composition. */
+private class Banner(context: Context, widthDp: Int) : RememberObserver {
+    val view = AdView(context)
+
+    // Posted, so the library finishes handling the answer before its banner goes away.
+    private val end = BannerEnd { Handler(Looper.getMainLooper()).post { view.destroy() } }
+
+    init {
+        view.setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, widthDp))
+        view.adUnitId = Ads.unit(context, BuildConfig.AD_BANNER_ID, BuildConfig.AD_DEMO_BANNER_ID)
+        view.adListener = object : AdListener() {
+            override fun onAdLoaded() = end.answered()
+            override fun onAdFailedToLoad(error: LoadAdError) = end.answered()
+        }
+        view.loadAd(Ads.adRequest())
+    }
+
+    override fun onRemembered() = Unit
+    override fun onForgotten() = end.closed()
+    override fun onAbandoned() = end.closed()
 }
 
 @Composable
@@ -205,13 +261,6 @@ fun BannerAd(modifier: Modifier = Modifier) {
     if (!ready) return
     val context = LocalContext.current
     val widthDp = LocalConfiguration.current.screenWidthDp
-    val adView = remember(widthDp) {
-        AdView(context).apply {
-            setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, widthDp))
-            adUnitId = Ads.unit(context, BuildConfig.AD_BANNER_ID, BuildConfig.AD_DEMO_BANNER_ID)
-            loadAd(Ads.adRequest())
-        }
-    }
-    DisposableEffect(adView) { onDispose { adView.destroy() } }
-    AndroidView(factory = { adView }, modifier = modifier.fillMaxWidth())
+    val banner = remember(widthDp) { Banner(context, widthDp) }
+    key(banner) { AndroidView(factory = { banner.view }, modifier = modifier.fillMaxWidth()) }
 }

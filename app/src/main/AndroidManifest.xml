@@ -18,9 +18,12 @@
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="${admobAppId}" />
 
+        <!-- singleTop: opened with "Open" in the Play Store and later from its icon, the app would otherwise put a
+             second home screen on top each time, hiding the document in work and holding memory and an ad for each. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
