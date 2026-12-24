@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.ads.mediation.admob.AdMobAdapter
 import com.google.android.gms.ads.RequestConfiguration
+import io.github.hyunjunghoon.docscan.BuildConfig
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -25,13 +26,18 @@ class AdsConfigTest {
         )
     }
 
-    /** Robots of the pre-launch report must not see real ads; people's phones are not affected. */
+    /** Robots of the pre-launch report get Google's demo ads; people's phones are not affected. */
     @Test
-    fun adsStayOffOnGoogleTestDevicesOnly() {
+    fun googleTestDevicesGetDemoAds() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         assertFalse(Ads.isTestLab(context))
+        assertEquals("real", Ads.unit(context, "real", "demo"))
         Settings.System.putString(context.contentResolver, "firebase.test.lab", "true")
         assertTrue(Ads.isTestLab(context))
+        assertEquals("demo", Ads.unit(context, "real", "demo"))
+        for (id in listOf(BuildConfig.AD_DEMO_BANNER_ID, BuildConfig.AD_DEMO_INTERSTITIAL_ID)) {
+            assertTrue(id, id.startsWith("ca-app-pub-3940256099942544/"))
+        }
     }
 
     @Test
