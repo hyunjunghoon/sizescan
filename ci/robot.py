@@ -234,6 +234,12 @@ def reopen_flow():
     say('opened from the store, then 5 times from the icon: screens open =', n)
     if n != 1:
         problems.append(f'reopening the app piled up {n} screens')
+    sh('input keyevent KEYCODE_MENU')  # Some keyboards and old phones have this key; the app has no menu to open.
+    time.sleep(2)
+    focus = re.findall(r'mCurrentFocus=(.*)', sh('dumpsys window'))
+    say('after a MENU key, in front:', [f.strip() for f in focus][-1:])
+    if any('AtchDlg' in f for f in focus):
+        problems.append('a MENU key opens an empty menu that takes the focus')
 
 
 def old_flow():
