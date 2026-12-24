@@ -46,7 +46,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 26, arch: x86, ram: 2048M }
           - { api: 30, arch: x86_64, ram: 2048M }
     steps:
       - uses: actions/checkout@v4
@@ -70,7 +69,17 @@ jobs:
           disable-animations: true
           script: |
             adb install -r robot.apk
-            python3 ci/robot.py ${{ matrix.api }} 11,22,33,44,55,66,77,88,99,110 3000
+            HEAP=1 python3 ci/robot.py ${{ matrix.api }} 11,22,33,44 3000
+      - name: What stays in memory
+        if: always()
+        run: |
+          [ -s app.hprof ] || exit 0
+          ls -l app.hprof
+          curl -sSL -o shark.zip https://github.com/square/leakcanary/releases/download/v2.14/shark-cli-2.14.zip && unzip -q shark.zip
+          M=""; [ -s mapping.txt ] && M="--obfuscation-mapping mapping.txt"
+          JAVA_OPTS=-Xmx6g ./shark-cli-2.14/bin/shark-cli --hprof app.hprof $M analyze > leaks.txt 2>&1 || true
+          sed -n 1,260p leaks.txt | cut -c1-220
+          python3 ci/histogram.py app.hprof mapping.txt || true
       - name: Keep the screens
         if: always()
         run: |

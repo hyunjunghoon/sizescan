@@ -319,6 +319,16 @@ def share_flow():
         problems.append(f'shared PDF: {texts[:14]}')
 
 
+def memory(stage):
+    """What the app holds on to: a rising number of activities, views or web views means a leak."""
+    sh('input keyevent KEYCODE_HOME')
+    time.sleep(6)
+    x = sh(f'dumpsys meminfo {PKG}')
+    get = lambda k: (re.search(rf'{k}:\s*(\d+)', x) or [0, '?'])[1]
+    say(f'memory after {stage}: total {get("TOTAL PSS") if "TOTAL PSS" in x else get("TOTAL")} KB, java {get("Java Heap")}, native {get("Native Heap")}, '
+        f'graphics {get("Graphics")}, views {get("Views")}, windows {get("ViewRootImpl")}, contexts {get("AppContexts")}, activities {get("Activities")}, web views {get("WebViews")}')
+
+
 def monkey(seed):
     start()
     t0 = time.time()
@@ -354,6 +364,7 @@ for name, step in (('compress', lambda: compress_flow(size)), ('share', share_fl
     except Exception as e:
         problems.append(f'{name}: {e}')
     crashed(name)
+memory('the flows')
 network(True)
 time.sleep(10)
 for seed in SEEDS:
@@ -362,6 +373,11 @@ for seed in SEEDS:
     except Exception as e:
         problems.append(f'random taps {seed}: {e}')
     crashed(f'random taps {seed}')
-say('memory:', ' '.join(sh(f'dumpsys meminfo {PKG} | grep -E "TOTAL PSS|TOTAL:"').split())[:120])
+    memory(f'random taps {seed}')
+if os.environ.get('HEAP'):  # Emulator images without the Play Store allow a heap dump of any app.
+    pid = sh(f'pidof {PKG}').strip()
+    sh(f'am dumpheap {pid} /data/local/tmp/app.hprof', timeout=300)
+    time.sleep(25)
+    say(adb('pull', '/data/local/tmp/app.hprof', 'app.hprof', timeout=600).strip().splitlines()[-1:])
 say('PROBLEMS' if problems else 'ALL GOOD', *problems)
 sys.exit(1 if problems else 0)
