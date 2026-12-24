@@ -1,0 +1,82 @@
+name: Robot check
+
+# The store build (R8-shrunk release) driven from outside on emulators, in place of Play's pre-launch
+# report when that stays empty. Same code as the bundle, but with Google's demo ad IDs.
+on:
+  workflow_dispatch:
+  push:
+    branches: [robot-check, 'robot-check-*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: chmod +x gradlew
+      - run: ./gradlew --no-daemon assembleRelease -PUSE_REAL_ADS=false
+      - name: Sign with a throwaway key
+        run: |
+          keytool -genkeypair -keystore tmp.jks -storepass throwaway -alias t -keyalg RSA -keysize 2048 -validity 30 -dname CN=robot
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" sign --ks tmp.jks --ks-pass pass:throwaway --out robot.apk app/build/outputs/apk/release/app-release-unsigned.apk
+          "$BT/aapt2" dump badging robot.apk | head -1
+          unzip -p robot.apk 'classes*.dex' | grep -c -a 'ca-app-pub-1211591848059765/' && { echo "real ad units in the robot build"; exit 1; } || true
+          cp app/build/outputs/mapping/release/mapping.txt .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: robot-apk
+          path: |
+            robot.apk
+            mapping.txt
+
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 26, arch: x86, ram: 2048M }
+          - { api: 30, arch: x86_64, ram: 2048M }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: robot-apk
+      - run: pip install --quiet pillow pypdf
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Robot (API ${{ matrix.api }})
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: ${{ matrix.arch }}
+          ram-size: ${{ matrix.ram }}
+          profile: pixel_4
+          disable-animations: true
+          script: |
+            adb install -r robot.apk
+            python3 ci/robot.py ${{ matrix.api }} 11,22,33,44,55,66,77,88,99,110 3000
+      - name: Keep the screens
+        if: always()
+        run: |
+          [ -d robot-out ] || exit 0
+          mkdir /tmp/o && cp robot-out/* /tmp/o/ && cd /tmp/o
+          OUT=$(echo "${{ github.ref_name }}" | sed 's/robot-check/robot-out/;t;s/.*/robot-out/')-${{ matrix.api }}
+          git init -q && git checkout -q -b "$OUT" && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "Robot screens, API ${{ matrix.api }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$OUT"
