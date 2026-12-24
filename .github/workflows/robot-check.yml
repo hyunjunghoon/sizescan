@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       heap:
-        description: Also take a heap dump and list what stays in memory
+        description: One long session, then a heap dump and a list of what stays in memory
         type: boolean
         default: false
   push:
@@ -77,7 +77,7 @@ jobs:
           disable-animations: true
           script: |
             adb install -r robot.apk
-            HEAP=${{ inputs.heap && '1' || '' }} python3 ci/robot.py ${{ matrix.api }}
+            HEAP=${{ inputs.heap && '1' || '' }} python3 ci/robot.py ${{ matrix.api }} ${{ inputs.heap && '11,22,33,44' || '11,22,33' }}
       - name: What stays in memory
         if: always()
         run: |
@@ -86,7 +86,7 @@ jobs:
           curl -sSL -o shark.zip https://github.com/square/leakcanary/releases/download/v2.14/shark-cli-2.14.zip && unzip -q shark.zip
           M=""; [ -s mapping.txt ] && M="--obfuscation-mapping mapping.txt"
           JAVA_OPTS=-Xmx6g ./shark-cli-2.14/bin/shark-cli --hprof app.hprof $M analyze > leaks.txt 2>&1 || true
-          sed -n 1,260p leaks.txt | cut -c1-220
+          sed -n 1,900p leaks.txt | cut -c1-220
           python3 ci/histogram.py app.hprof mapping.txt || true
       - name: Keep the screens
         if: always()
