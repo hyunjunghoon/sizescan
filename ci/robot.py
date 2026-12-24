@@ -330,7 +330,10 @@ def share_flow():
 def memory(stage):
     """What the app holds on to: a rising number of activities, views or web views means a leak."""
     sh('input keyevent KEYCODE_HOME')
-    time.sleep(6)
+    time.sleep(15)  # Ads still on the way arrive, or give up.
+    for _ in range(2):  # Ask the app to collect garbage first (images without the Play Store allow it).
+        sh(f'su 0 kill -10 $(pidof {PKG})')
+        time.sleep(3)
     x = sh(f'dumpsys meminfo {PKG}')
     get = lambda k: (re.search(rf'{k}:\s*(\d+)', x) or [0, '?'])[1]
     say(f'memory after {stage}: total {get("TOTAL PSS") if "TOTAL PSS" in x else get("TOTAL")} KB, java {get("Java Heap")}, native {get("Native Heap")}, '
@@ -338,7 +341,8 @@ def memory(stage):
 
 
 def monkey(seed):
-    sh(f'am force-stop {PKG}')  # Every round starts from the same place, whatever the one before left in memory.
+    if not os.environ.get('HEAP'):  # Every round starts from the same place, except when memory is what we look at.
+        sh(f'am force-stop {PKG}')
     start()
     t0 = time.time()
     # Trouble in other apps of a slow emulator must not end the run; ours is read from the system log.
