@@ -5,7 +5,7 @@
 3. Online with Google's demo ads: random taps.
 Fails on a crash, an "app not responding" or a wrong result. Needs adb, pypdf and pillow.
 """
-import io, os, re, subprocess, sys, time
+import glob, io, os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 from PIL import Image, ImageDraw, ImageFilter
 from pypdf import PdfReader
@@ -18,6 +18,7 @@ SEEDS = [int(s) for s in (sys.argv[2] if len(sys.argv) > 2 else '11,22,33').spli
 EVENTS = int(sys.argv[3]) if len(sys.argv) > 3 else 3000
 os.makedirs(OUT, exist_ok=True)
 problems = []
+OLD = []
 
 
 def adb(*a, timeout=180, raw=False):
@@ -128,13 +129,34 @@ def app_log():
         print('   ', l[:300], flush=True)
 
 
+def readable(text):
+    """Class and method names instead of the shrunk ones, when the build's mapping is at hand."""
+    tools = sorted(glob.glob(os.path.expandvars('$ANDROID_HOME/cmdline-tools/*/bin/retrace')))
+    if not (tools and os.path.exists('mapping.txt')):
+        return text
+    open('trace.txt', 'w', encoding='utf-8').write(text)
+    p = subprocess.run([tools[-1], 'mapping.txt', 'trace.txt'], capture_output=True, text=True)
+    return p.stdout or text
+
+
 def crashed(stage):
-    log = adb('logcat', '-d', '-b', 'crash') + adb('logcat', '-d', '-b', 'events', '-s', 'am_crash', 'am_anr')
+    crash = adb('logcat', '-d', '-b', 'crash')
+    log = crash + adb('logcat', '-d', '-b', 'events', '-s', 'am_crash', 'am_anr')
     hits = [l for l in log.splitlines() if PKG in l and re.search(r'Process: |>>> |am_crash|am_anr', l)]
     if hits:
-        problems.append(f'{stage}: {hits[:3]}')
+        problems.append(f'{stage}: {[h[:160] for h in hits[:3]]}')
         say('CRASH/ANR in', stage)
-        print(log[-6000:], flush=True)
+        stack = [re.sub(r'^.*? E AndroidRuntime: ', '', l) for l in crash.splitlines() if ' E AndroidRuntime: ' in l]
+        print(readable('\n'.join(stack[-60:])), flush=True)
+        if any('am_anr' in h for h in hits):
+            box = sh('dumpsys dropbox --print data_app_anr')
+            last = box[box.rfind(f'Process: {PKG}'):]
+            print('\n'.join(last.splitlines()[:14]), flush=True)
+            m = re.search(r'^"main" .*?(?=^\s*$)', last, re.S | re.M)
+            print(readable(m.group(0)[:9000]) if m else '(no main thread stack)', flush=True)
+            for name in ('DefaultDispatcher-worker', 'Binder', 'RenderThread'):
+                for t in re.findall(rf'^"{name}[^\n]*(?:Runnable|Native)\b.*?(?=^\s*$)', last, re.S | re.M)[:2]:
+                    print(readable(t[:2500]), flush=True)
     adb('logcat', '-b', 'all', '-c')
     return bool(hits)
 
@@ -199,11 +221,27 @@ def start():
     time.sleep(4)
 
 
+def old_flow():
+    """1.1.x, for comparison: no direct size question after the pick."""
+    tap(r'^Reduce a PDF file$')
+    time.sleep(3)
+    if not find(r'robot-sample'):
+        tap(r'^Show roots$', timeout=10, optional=True)
+        tap(r'^Downloads?$', timeout=10, optional=True)
+    pick(r'^robot-sample.pdf$', r'^(Create file|Max file size|Save / Share)$')
+    tap(r'^Save / Share$', timeout=60)
+    tap(r'^Create file$', timeout=20)
+    result('3_result')
+    OLD.append(True)
+
+
 def compress_flow(size):
     start()
     shot('1_start')
     if not find(r'^Compress PDF$') or find(r'^(OK|Got it|Close)$'):
         tap(r'^(OK|Got it|Close|Start)$', timeout=8, optional=True)
+    if not find(r'^Compress PDF$') and find(r'^Reduce a PDF file$'):
+        return old_flow()
     tap(r'^Compress PDF$')
     time.sleep(3)
     if not find(r'robot-sample'):
@@ -308,6 +346,8 @@ if API < 33:  # Pickers before Android 13 may open in Downloads.
     adb('push', 'robot-photo.jpg', '/sdcard/Download/robot-photo.jpg')
 scan_files()
 for name, step in (('compress', lambda: compress_flow(size)), ('share', share_flow), ('photo', photo_flow)):
+    if OLD:
+        continue
     try:
         network(False)
         step()

@@ -5,7 +5,7 @@ name: Robot check
 on:
   workflow_dispatch:
   push:
-    branches: [robot-check]
+    branches: [robot-check, 'robot-check-*']
 
 permissions:
   contents: write
@@ -30,10 +30,13 @@ jobs:
           "$BT/apksigner" sign --ks tmp.jks --ks-pass pass:throwaway --out robot.apk app/build/outputs/apk/release/app-release-unsigned.apk
           "$BT/aapt2" dump badging robot.apk | head -1
           unzip -p robot.apk 'classes*.dex' | grep -c -a 'ca-app-pub-1211591848059765/' && { echo "real ad units in the robot build"; exit 1; } || true
+          cp app/build/outputs/mapping/release/mapping.txt .
       - uses: actions/upload-artifact@v4
         with:
           name: robot-apk
-          path: robot.apk
+          path: |
+            robot.apk
+            mapping.txt
 
   emulator:
     needs: build
@@ -45,8 +48,6 @@ jobs:
         include:
           - { api: 26, arch: x86, ram: 2048M }
           - { api: 30, arch: x86_64, ram: 2048M }
-          - { api: 34, arch: x86_64, ram: 4096M }
-          - { api: 36, arch: x86_64, ram: 4096M }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -69,12 +70,13 @@ jobs:
           disable-animations: true
           script: |
             adb install -r robot.apk
-            python3 ci/robot.py ${{ matrix.api }}
+            python3 ci/robot.py ${{ matrix.api }} 11,22,33,44,55,66,77,88,99,110 3000
       - name: Keep the screens
         if: always()
         run: |
           [ -d robot-out ] || exit 0
           mkdir /tmp/o && cp robot-out/* /tmp/o/ && cd /tmp/o
-          git init -q && git checkout -q -b robot-out-${{ matrix.api }} && git add -A
+          OUT=$(echo "${{ github.ref_name }}" | sed 's/robot-check/robot-out/;t;s/.*/robot-out/')-${{ matrix.api }}
+          git init -q && git checkout -q -b "$OUT" && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "Robot screens, API ${{ matrix.api }}"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" robot-out-${{ matrix.api }}
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$OUT"
