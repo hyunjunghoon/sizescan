@@ -347,13 +347,42 @@ def memory(stage):
         f'graphics {get("Graphics")}, views {get("Views")}, windows {get("ViewRootImpl")}, contexts {get("AppContexts")}, activities {get("Activities")}, web views {get("WebViews")}')
 
 
+def stuck():
+    """The random taps stopped moving: whose fault is it? Prints what is in front and what each side is doing."""
+    shot('9_stuck')
+    keep = re.compile(r'mCurrentFocus|mFocusedApp|mResumedActivity|mInputMethodTarget|Application Not Responding')
+    print('\n'.join(l.strip() for l in sh('dumpsys window; dumpsys activity activities').splitlines() if keep.search(l)), flush=True)
+    print(sh('dumpsys input | grep -A40 "Input Dispatcher State"')[:4000], flush=True)
+    for name in (PKG, 'com.android.commands.monkey'):
+        pid = (sh(f'pidof {name}').split() or ['0'])[0]
+        trace = sh(f'su 0 debuggerd -j {pid}', timeout=60)
+        m = re.search(r'^"main" .*?(?=^\s*$)', trace, re.S | re.M)
+        print(f'--- {name} {pid}\n' + readable(m.group(0)[:5000] if m else trace[:1500]), flush=True)
+
+
 def monkey(seed):
     if not os.environ.get('HEAP'):  # Every round starts from the same place, except when memory is what we look at.
         sh(f'am force-stop {PKG}')
     start()
     t0 = time.time()
     # Trouble in other apps of a slow emulator must not end the run; ours is read from the system log.
-    out = sh(f'monkey -p {PKG} -s {seed} --ignore-crashes --ignore-timeouts --ignore-security-exceptions --throttle 100 --pct-syskeys 2 --pct-appswitch 4 --pct-anyevent 0 -v {EVENTS}', timeout=1500)
+    cmd = (f'monkey -p {PKG} -s {seed} --ignore-crashes --ignore-timeouts --ignore-security-exceptions '
+           f'--throttle 100 --pct-syskeys 2 --pct-appswitch 4 --pct-anyevent 0 -v {EVENTS}')
+    with open('monkey.txt', 'w') as f:
+        p = subprocess.Popen(['adb', 'shell', cmd], stdout=f, stderr=subprocess.STDOUT)
+    size, moved = 0, time.time()
+    while p.poll() is None and time.time() - t0 < 1500:
+        time.sleep(3)
+        n = os.path.getsize('monkey.txt')
+        if n != size:
+            size, moved = n, time.time()
+        elif time.time() - moved > 90:
+            say(f'random taps, seed {seed}: nothing for 90 s')
+            stuck()
+            sh('pkill -9 -f com.android.commands.monkey')
+            p.kill()
+            break
+    out = open('monkey.txt', encoding='utf-8', errors='replace').read()
     done = re.search(r'Events injected: (\d+)', out)
     say(f'random taps, seed {seed}:', done.group(0) if done else out[-600:], f'in {time.time() - t0:.0f} s')
     bad = 'aborted due to error' in out
