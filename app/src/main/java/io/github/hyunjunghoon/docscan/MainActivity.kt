@@ -3,6 +3,7 @@ package io.github.hyunjunghoon.docscan
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.view.Menu
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -45,6 +46,12 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         importShared(intent)
     }
+
+    /**
+     * The app has no options menu. Without this a MENU key still opens one, empty and invisible, that takes the
+     * focus: on Android 10 the app then stops answering keys (found by ci/robot.py, docs/qa-log.md 2026-12-24).
+     */
+    override fun onCreatePanelMenu(featureId: Int, menu: Menu): Boolean = false
 
     private fun importShared(intent: Intent?) {
         val uris = SharedFiles.uris(intent)

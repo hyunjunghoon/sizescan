@@ -1,0 +1,192 @@
+<en-US>
+• Compress PDF: text stays selectable whenever the size allows it. Only the pictures get smaller.
+• Sharper text at 100–200 KB, and cleaner photos at 20–50 KB.
+• See the size before and after.
+• Uses less memory when the app stays open for a long time.
+</en-US>
+<en-IN>
+• Compress PDF: text stays selectable whenever the size allows it. Only the pictures get smaller.
+• Sharper text at 100–200 KB, and cleaner photos at 20–50 KB.
+• See the size before and after.
+• Uses less memory when the app stays open for a long time.
+</en-IN>
+<ko-KR>
+• PDF 용량 줄이기: 용량이 허용하면 글자는 그대로 선택할 수 있고 사진만 줄어듭니다.
+• 100~200KB에서 글자가 더 선명하고, 20~50KB 사진이 더 깨끗합니다.
+• 줄이기 전과 후의 용량을 보여 줍니다.
+• 앱을 오래 켜 두어도 메모리를 덜 씁니다.
+</ko-KR>
+<hi-IN>
+• PDF का साइज़ घटाएँ: जहाँ साइज़ इजाज़त दे, टेक्स्ट चुना जा सकता है। सिर्फ़ फ़ोटो छोटी होती हैं।
+• 100–200 KB पर टेक्स्ट ज़्यादा साफ़, 20–50 KB पर फ़ोटो बेहतर।
+• पहले और बाद का साइज़ देखें।
+• ऐप देर तक खुला रहने पर भी कम मेमोरी लेता है।
+</hi-IN>
+<id>
+• Kecilkan PDF: teks tetap bisa dipilih selama ukurannya memungkinkan. Hanya gambar yang mengecil.
+• Teks lebih tajam di 100–200 KB, foto lebih bersih di 20–50 KB.
+• Lihat ukuran sebelum dan sesudah.
+• Memakai lebih sedikit memori saat aplikasi lama terbuka.
+</id>
+<es-419>
+• Reducir PDF: el texto se puede seguir seleccionando siempre que el tamaño lo permita. Solo se reducen las imágenes.
+• Texto más nítido con 100–200 KB y fotos más limpias con 20–50 KB.
+• Ves el tamaño antes y después.
+• Usa menos memoria cuando la app queda abierta mucho tiempo.
+</es-419>
+<es-ES>
+• Reducir PDF: el texto se puede seguir seleccionando siempre que el tamaño lo permita. Solo se reducen las imágenes.
+• Texto más nítido con 100–200 KB y fotos más limpias con 20–50 KB.
+• Ves el tamaño antes y después.
+• Usa menos memoria cuando la app queda abierta mucho tiempo.
+</es-ES>
+<pt-BR>
+• Reduzir PDF: o texto continua selecionável sempre que o tamanho permitir. Só as imagens diminuem.
+• Texto mais nítido em 100–200 KB e fotos mais limpas em 20–50 KB.
+• Veja o tamanho antes e depois.
+• Usa menos memória quando o app fica aberto por muito tempo.
+</pt-BR>
+<fr-FR>
+• Réduire un PDF : le texte reste sélectionnable tant que la taille le permet. Seules les images rétrécissent.
+• Texte plus net à 100–200 Ko, photos plus propres à 20–50 Ko.
+• La taille avant et après s’affiche.
+• Utilise moins de mémoire quand l’appli reste longtemps ouverte.
+</fr-FR>
+<de-DE>
+• PDF verkleinern: Text bleibt markierbar, solange die Größe es erlaubt. Nur die Bilder werden kleiner.
+• Schärferer Text bei 100–200 KB, sauberere Fotos bei 20–50 KB.
+• Die Größe vorher und nachher wird angezeigt.
+• Braucht weniger Arbeitsspeicher, wenn die App lange geöffnet bleibt.
+</de-DE>
+<ja-JP>
+• PDFを圧縮：サイズに余裕があれば文字は選択できるまま、画像だけを小さくします。
+• 100～200KBで文字がよりくっきり、20～50KBの写真もきれいになりました。
+• 圧縮前と圧縮後のサイズを表示します。
+• アプリを長く開いたままでも、メモリの使用量が少なくなりました。
+</ja-JP>
+<ar>
+• تصغير PDF: يبقى النص قابلاً للتحديد متى سمح الحجم بذلك، ولا تُصغَّر إلا الصور.
+• نص أوضح عند 100–200 KB وصور أنقى عند 20–50 KB.
+• شاهد الحجم قبل التصغير وبعده.
+• استهلاك أقل للذاكرة عند بقاء التطبيق مفتوحًا لفترة طويلة.
+</ar>
+<ru-RU>
+• Сжатие PDF: текст можно выделять, если позволяет размер. Уменьшаются только картинки.
+• Чётче текст при 100–200 КБ и чище фото при 20–50 КБ.
+• Показан размер до и после.
+• Меньше расход памяти, когда приложение долго открыто.
+</ru-RU>
+<tr-TR>
+• PDF küçültme: boyut izin verdiğinde metin seçilebilir kalır. Yalnızca resimler küçülür.
+• 100–200 KB’ta daha net metin, 20–50 KB’ta daha temiz fotoğraflar.
+• Önceki ve sonraki boyutu görün.
+• Uygulama uzun süre açık kaldığında daha az bellek kullanır.
+</tr-TR>
+<vi>
+• Giảm dung lượng PDF: vẫn chọn được văn bản khi dung lượng cho phép. Chỉ hình ảnh được thu nhỏ.
+• Chữ rõ hơn ở 100–200 KB, ảnh sạch hơn ở 20–50 KB.
+• Xem dung lượng trước và sau.
+• Dùng ít bộ nhớ hơn khi mở ứng dụng trong thời gian dài.
+</vi>
+<th>
+• ย่อไฟล์ PDF: ยังเลือกข้อความได้เมื่อขนาดเอื้ออำนวย ย่อเฉพาะรูปภาพ
+• ตัวหนังสือคมขึ้นที่ 100–200 KB และรูปถ่ายสะอาดขึ้นที่ 20–50 KB
+• ดูขนาดก่อนและหลัง
+• ใช้หน่วยความจำน้อยลงเมื่อเปิดแอปไว้นาน ๆ
+</th>
+<bn-BD>
+• PDF ছোট করুন: সাইজ অনুমতি দিলে লেখা সিলেক্ট করা যায়। শুধু ছবিগুলো ছোট হয়।
+• ১০০–২০০ KB-তে লেখা আরও স্পষ্ট, ২০–৫০ KB-তে ছবি আরও পরিষ্কার।
+• আগের ও পরের সাইজ দেখুন।
+• অ্যাপ অনেকক্ষণ খোলা থাকলেও কম মেমরি ব্যবহার করে।
+</bn-BD>
+<ur>
+• PDF چھوٹی کریں: جہاں سائز اجازت دے، متن منتخب کیا جا سکتا ہے۔ صرف تصاویر چھوٹی ہوتی ہیں۔
+• 100–200 KB پر متن زیادہ صاف، 20–50 KB پر تصاویر بہتر۔
+• پہلے اور بعد کا سائز دیکھیں۔
+• ایپ دیر تک کھلی رہے تو بھی کم میموری استعمال ہوتی ہے۔
+</ur>
+<ms>
+• Kecilkan PDF: teks masih boleh dipilih apabila saiz mengizinkan. Hanya gambar dikecilkan.
+• Teks lebih tajam pada 100–200 KB, foto lebih bersih pada 20–50 KB.
+• Lihat saiz sebelum dan selepas.
+• Menggunakan kurang memori apabila aplikasi dibuka untuk masa yang lama.
+</ms>
+<fil>
+• I-compress ang PDF: napipili pa rin ang text kapag kaya ng laki ng file. Mga larawan lang ang pinapaliit.
+• Mas malinaw ang text sa 100–200 KB at mas malinis ang photo sa 20–50 KB.
+• Makikita ang laki bago at pagkatapos.
+• Mas kaunting memory ang gamit kapag matagal na nakabukas ang app.
+</fil>
+<ne-NP>
+• PDF सानो बनाउनुहोस्: साइजले दिएसम्म पाठ छान्न सकिन्छ। तस्बिर मात्र साना हुन्छन्।
+• १००–२०० KB मा पाठ अझ प्रस्ट, २०–५० KB मा फोटो अझ सफा।
+• अघि र पछिको साइज हेर्नुहोस्।
+• एप लामो समय खुला रहँदा पनि कम मेमोरी प्रयोग हुन्छ।
+</ne-NP>
+<ta-IN>
+• PDF சுருக்கம்: அளவு அனுமதிக்கும்போது உரையைத் தேர்ந்தெடுக்கலாம். படங்கள் மட்டுமே சிறிதாகும்.
+• 100–200 KB-இல் உரை தெளிவாகவும், 20–50 KB-இல் படங்கள் சுத்தமாகவும் இருக்கும்.
+• முன்பும் பின்பும் உள்ள அளவைப் பாருங்கள்.
+• ஆப் நீண்ட நேரம் திறந்திருந்தாலும் குறைந்த நினைவகத்தையே பயன்படுத்தும்.
+</ta-IN>
+<te-IN>
+• PDF తగ్గింపు: సైజు అనుమతిస్తే టెక్స్ట్‌ను ఎంచుకోవచ్చు. చిత్రాలు మాత్రమే చిన్నవవుతాయి.
+• 100–200 KB వద్ద టెక్స్ట్ మరింత స్పష్టం, 20–50 KB వద్ద ఫోటోలు శుభ్రంగా.
+• ముందు, తర్వాత సైజు చూడండి.
+• యాప్ ఎక్కువసేపు తెరిచి ఉన్నా తక్కువ మెమరీ వాడుతుంది.
+</te-IN>
+<mr-IN>
+• PDF लहान करा: आकार परवानगी देईल तेव्हा मजकूर निवडता येतो. फक्त चित्रे लहान होतात.
+• 100–200 KB वर मजकूर अधिक स्पष्ट, 20–50 KB वर फोटो अधिक स्वच्छ.
+• आधीचा आणि नंतरचा आकार पाहा.
+• ॲप बराच वेळ उघडे राहिले तरी कमी मेमरी वापरते.
+</mr-IN>
+<kn-IN>
+• PDF ಕುಗ್ಗಿಸಿ: ಗಾತ್ರ ಅನುಮತಿಸಿದರೆ ಪಠ್ಯವನ್ನು ಆಯ್ಕೆ ಮಾಡಬಹುದು. ಚಿತ್ರಗಳು ಮಾತ್ರ ಚಿಕ್ಕದಾಗುತ್ತವೆ.
+• 100–200 KB ನಲ್ಲಿ ಪಠ್ಯ ಹೆಚ್ಚು ಸ್ಪಷ್ಟ, 20–50 KB ನಲ್ಲಿ ಫೋಟೋಗಳು ಸ್ವಚ್ಛ.
+• ಮೊದಲಿನ ಮತ್ತು ನಂತರದ ಗಾತ್ರ ನೋಡಿ.
+• ಆ್ಯಪ್ ಹೆಚ್ಚು ಹೊತ್ತು ತೆರೆದಿದ್ದರೂ ಕಡಿಮೆ ಮೆಮೊರಿ ಬಳಸುತ್ತದೆ.
+</kn-IN>
+<ml-IN>
+• PDF ചുരുക്കുക: വലുപ്പം അനുവദിക്കുമ്പോൾ ടെക്സ്റ്റ് തിരഞ്ഞെടുക്കാം. ചിത്രങ്ങൾ മാത്രം ചെറുതാകും.
+• 100–200 KB-ൽ ടെക്സ്റ്റ് കൂടുതൽ വ്യക്തം, 20–50 KB-ൽ ഫോട്ടോകൾ കൂടുതൽ വൃത്തിയുള്ളത്.
+• മുമ്പും ശേഷവുമുള്ള വലുപ്പം കാണാം.
+• ആപ്പ് ഏറെ നേരം തുറന്നിരുന്നാലും കുറഞ്ഞ മെമ്മറി മാത്രം ഉപയോഗിക്കുന്നു.
+</ml-IN>
+<gu>
+• PDF નાની કરો: સાઇઝ પરવાનગી આપે ત્યારે લખાણ પસંદ કરી શકાય છે. ફક્ત ફોટા નાના થાય છે.
+• 100–200 KB પર લખાણ વધુ સ્પષ્ટ, 20–50 KB પર ફોટા વધુ ચોખ્ખા.
+• પહેલાંની અને પછીની સાઇઝ જુઓ.
+• ઍપ લાંબો સમય ખુલ્લી રહે તો પણ ઓછી મેમરી વાપરે છે.
+</gu>
+<fa>
+• کاهش حجم PDF: تا وقتی حجم اجازه دهد متن قابل انتخاب می‌ماند و فقط تصویرها کوچک می‌شوند.
+• متن واضح‌تر در ۱۰۰ تا ۲۰۰ KB و عکس تمیزتر در ۲۰ تا ۵۰ KB.
+• حجم قبل و بعد را ببینید.
+• وقتی برنامه مدت زیادی باز بماند، حافظهٔ کمتری مصرف می‌کند.
+</fa>
+<sw>
+• Punguza PDF: maandishi bado yanaweza kuchaguliwa ukubwa ukiruhusu. Picha pekee ndizo hupunguzwa.
+• Maandishi makali zaidi kwa KB 100–200, na picha safi zaidi kwa KB 20–50.
+• Ona ukubwa wa kabla na baada.
+• Hutumia kumbukumbu kidogo programu inapokaa wazi kwa muda mrefu.
+</sw>
+<it-IT>
+• Riduci PDF: il testo resta selezionabile quando la dimensione lo permette. Si riducono solo le immagini.
+• Testo più nitido a 100–200 KB e foto più pulite a 20–50 KB.
+• Vedi la dimensione prima e dopo.
+• Usa meno memoria quando l’app resta aperta a lungo.
+</it-IT>
+<pl-PL>
+• Zmniejszanie PDF: tekst nadal można zaznaczać, jeśli pozwala na to rozmiar. Zmniejszane są tylko obrazy.
+• Ostrzejszy tekst przy 100–200 KB i czystsze zdjęcia przy 20–50 KB.
+• Widać rozmiar przed i po.
+• Zużywa mniej pamięci, gdy aplikacja długo pozostaje otwarta.
+</pl-PL>
+<zh-TW>
+• 縮小 PDF：在大小允許時，文字仍可選取，只縮小圖片。
+• 100–200 KB 的文字更清晰，20–50 KB 的照片更乾淨。
+• 顯示縮小前後的大小。
+• 長時間開著 App 時，使用的記憶體更少。
+</zh-TW>

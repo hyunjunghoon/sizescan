@@ -9,6 +9,10 @@ on:
         description: One long session, then a heap dump and a list of what stays in memory
         type: boolean
         default: false
+      apis:
+        description: Android versions (API levels) to run on
+        type: string
+        default: '[26, 30, 34, 36]'
   push:
     branches: [robot-check, 'robot-check-*']
 
@@ -50,11 +54,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { api: 26, arch: x86, ram: 2048M }
-          - { api: 30, arch: x86_64, ram: 2048M }
-          - { api: 34, arch: x86_64, ram: 4096M }
-          - { api: 36, arch: x86_64, ram: 4096M }
+        api: ${{ fromJSON(inputs.apis || '[26, 30, 34, 36]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -71,8 +71,8 @@ jobs:
         with:
           api-level: ${{ matrix.api }}
           target: google_apis
-          arch: ${{ matrix.arch }}
-          ram-size: ${{ matrix.ram }}
+          arch: ${{ matrix.api == 26 && 'x86' || 'x86_64' }}
+          ram-size: ${{ matrix.api < 34 && '2048M' || '4096M' }}
           profile: pixel_4
           disable-animations: true
           script: |
