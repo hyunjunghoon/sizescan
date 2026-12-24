@@ -304,7 +304,7 @@ size = samples()
 adb('push', 'robot-sample.pdf', '/sdcard/Download/robot-sample.pdf')
 sh('mkdir -p /sdcard/Pictures')
 adb('push', 'robot-photo.jpg', '/sdcard/Pictures/robot-photo.jpg')
-if API < 30:  # The old picker opens in Downloads.
+if API < 33:  # Pickers before Android 13 may open in Downloads.
     adb('push', 'robot-photo.jpg', '/sdcard/Download/robot-photo.jpg')
 scan_files()
 for name, step in (('compress', lambda: compress_flow(size)), ('share', share_flow), ('photo', photo_flow)):
