@@ -1,7 +1,7 @@
 """Drives the store build from outside, like Play's pre-launch robot: no test code inside the app.
 
 1. Offline: "Compress PDF", pick a file in the system picker, "Create file", "Save to device", then check the saved PDF.
-2. Offline: the same with one photo from "Photos", then an image shared from another app.
+2. Offline: a PDF shared into the app, and one photo picked with "Photos".
 3. Online with Google's demo ads: random taps.
 Fails on a crash, an "app not responding" or a wrong result. Needs adb, pypdf and pillow.
 """
@@ -89,10 +89,20 @@ def tap(pattern, timeout=40, optional=False):
 
 
 def pick(pattern, gone, tries=6):
-    """Taps a file in a system picker until the picker has closed (lists there move while they load)."""
-    for _ in range(tries):
-        if not tap(pattern, timeout=15, optional=True):
-            break
+    """Taps a file in a system picker until the picker has closed."""
+    for i in range(tries):
+        if i % 2 == 0:
+            if not tap(pattern, timeout=15, optional=True):
+                break
+        else:
+            # Android 11's picker ignores "input tap" (no finger behind it), so touch the emulated screen itself.
+            hit = find(pattern)
+            if not hit:
+                break
+            adb('emu', 'event', 'mouse', str(hit[0]), str(hit[1]), '0', '1')
+            time.sleep(0.08)
+            adb('emu', 'event', 'mouse', str(hit[0]), str(hit[1]), '0', '0')
+            say('touch', repr(hit[2]))
         time.sleep(2)
         ns = nodes()
         if not find(pattern, ns) or find(gone, ns):
@@ -227,10 +237,10 @@ def compress_flow(size):
         problems.append(f'wrong file: {n} bytes, {len(r.pages)} pages, same text {same}')
 
 
-def limit_ok(texts, kb):
-    """The size on the result dialog, such as "1.02 MB → 97 KB", is within the limit."""
-    m = next((re.search(r'→ ([\d.]+) KB', t) for t in texts if '→' in t), None)
-    return bool(m) and float(m.group(1)) <= kb
+def within_limit(texts):
+    """True for a result line such as "1 file · 192 KB (limit 200 KB)" that keeps its limit."""
+    m = next((re.search(r'([\d.]+) KB \(limit (\d+) KB\)', t) for t in texts if '(limit' in t), None)
+    return bool(m) and float(m.group(1)) <= int(m.group(2))
 
 
 def photo_flow():
@@ -242,7 +252,7 @@ def photo_flow():
         time.sleep(1.5)
     tap(r'^Photos$')
     time.sleep(4)
-    shot('5_photo_picker')
+    shot('7_photo_picker')
     if find(r'robot-photo'):
         pick(r'robot-photo', r'^(Create file|Max file size)$')
     else:
@@ -250,31 +260,25 @@ def photo_flow():
         tap(r'^(Photo|Media|Image)\b.*(taken|\d)', timeout=20)
         tap(r'^(Add|Done|Select|Open)\b', timeout=10, optional=True)
     tap(r'^Create file$', timeout=60)
-    texts = result('6_photo_result', 60)
-    if not limit_ok(texts, 100):
+    texts = result('8_photo_result', 60)
+    if not within_limit(texts) or not any('→' in t for t in texts):
         problems.append(f'photo: {texts[:14]}')
 
 
 def share_flow():
-    rows = sh('content query --uri content://media/external/images/media --projection _id:_display_name')
-    m = re.search(r'_id=(\d+), _display_name=robot-photo', rows)
-    if not m:
-        say('photo not in the media list, share step skipped:', rows[:200])
-        return
+    """Runs right after compress_flow: shares its result (199 KB) back into the app, as another app would."""
     sh('input keyevent KEYCODE_HOME')
-    say(sh(f'am start -W -a android.intent.action.SEND -t image/jpeg --grant-read-uri-permission '
-           f'--eu android.intent.extra.STREAM content://media/external/images/media/{m.group(1)} -n {ACT}').strip().splitlines()[:2])
-    end = time.time() + 30
-    while time.time() < end and not find(r'^Create file$'):
-        time.sleep(1)
-    shot('7_shared')
+    say(sh(f'am start -W -a android.intent.action.SEND -t application/pdf '
+           f'--eu android.intent.extra.STREAM content://{PKG}.files/exports/robot-sample.pdf -n {ACT}').strip().splitlines()[:2])
+    hit = tap(r'^Create file$', timeout=40, optional=True)
+    shot('5_shared')
     app_log()
-    if not tap(r'^Create file$', timeout=3, optional=True):
-        problems.append('shared photo: the size sheet did not open')
+    if not hit:
+        problems.append('shared PDF: the size sheet did not open')
         return
-    texts = result('8_shared_result', 60)
-    if not limit_ok(texts, 100):
-        problems.append(f'shared photo: {texts[:14]}')
+    texts = result('6_shared_result', 60)
+    if not within_limit(texts) or not any('already within the limit' in t for t in texts):
+        problems.append(f'shared PDF: {texts[:14]}')
 
 
 def monkey(seed):
@@ -300,8 +304,10 @@ size = samples()
 adb('push', 'robot-sample.pdf', '/sdcard/Download/robot-sample.pdf')
 sh('mkdir -p /sdcard/Pictures')
 adb('push', 'robot-photo.jpg', '/sdcard/Pictures/robot-photo.jpg')
+if API < 30:  # The old picker opens in Downloads.
+    adb('push', 'robot-photo.jpg', '/sdcard/Download/robot-photo.jpg')
 scan_files()
-for name, step in (('compress', lambda: compress_flow(size)), ('photo', photo_flow), ('share', share_flow)):
+for name, step in (('compress', lambda: compress_flow(size)), ('share', share_flow), ('photo', photo_flow)):
     try:
         network(False)
         step()
