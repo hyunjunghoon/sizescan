@@ -1,7 +1,7 @@
 """Drives the store build from outside, like Play's pre-launch robot: no test code inside the app.
 
 1. Offline: "Compress PDF", pick a file in the system picker, "Create file", "Save to device", then check the saved PDF.
-2. Offline: an image shared from another app.
+2. Offline: the same with one photo from "Photos", then an image shared from another app.
 3. Online with Google's demo ads: random taps.
 Fails on a crash, an "app not responding" or a wrong result. Needs adb, pypdf and pillow.
 """
@@ -88,6 +88,36 @@ def tap(pattern, timeout=40, optional=False):
     raise RuntimeError(f'not found on screen: {pattern}')
 
 
+def pick(pattern, gone, tries=6):
+    """Taps a file in a system picker until the picker has closed (lists there move while they load)."""
+    for _ in range(tries):
+        if not tap(pattern, timeout=15, optional=True):
+            break
+        time.sleep(2)
+        ns = nodes()
+        if not find(pattern, ns) or find(gone, ns):
+            return
+    if not find(gone):
+        shot('stuck_picker')
+        say('on screen:', [label(n) for n in nodes() if label(n)][:40])
+
+
+def result(name, timeout=180):
+    """Waits for the result dialog and returns its texts."""
+    end = time.time() + timeout
+    while time.time() < end and not find(r'^Save to device$'):
+        time.sleep(2)
+    shot(name)
+    texts = [label(n) for n in nodes() if label(n)]
+    say('result:', texts[:14])
+    return texts
+
+
+def app_log():
+    for l in adb('logcat', '-d', '-s', 'SizeScan').splitlines()[-25:]:
+        print('   ', l[:300], flush=True)
+
+
 def crashed(stage):
     log = adb('logcat', '-d', '-b', 'crash') + adb('logcat', '-d', '-b', 'events', '-s', 'am_crash', 'am_anr')
     hits = [l for l in log.splitlines() if PKG in l and re.search(r'Process: |>>> |am_crash|am_anr', l)]
@@ -170,14 +200,9 @@ def compress_flow(size):
         shot('2_picker')
         tap(r'^Show roots$', timeout=10, optional=True)
         tap(r'^Downloads?$', timeout=10, optional=True)
-    tap(r'robot-sample')
+    pick(r'^robot-sample.pdf$', r'^(Create file|Max file size)$')
     tap(r'^Create file$', timeout=90)
-    end = time.time() + 180
-    while time.time() < end and not find(r'^Save to device$'):
-        time.sleep(2)
-    shot('3_result')
-    texts = [label(n) for n in nodes() if label(n)]
-    say('result:', texts[:14])
+    texts = result('3_result')
     if not any('→' in t for t in texts):
         problems.append(f'no before/after size on the result: {texts[:14]}')
     if not any('Text can still be selected' in t for t in texts):
@@ -202,6 +227,34 @@ def compress_flow(size):
         problems.append(f'wrong file: {n} bytes, {len(r.pages)} pages, same text {same}')
 
 
+def limit_ok(texts, kb):
+    """The size on the result dialog, such as "1.02 MB → 97 KB", is within the limit."""
+    m = next((re.search(r'→ ([\d.]+) KB', t) for t in texts if '→' in t), None)
+    return bool(m) and float(m.group(1)) <= kb
+
+
+def photo_flow():
+    start()
+    for _ in range(4):  # Leave the result, the sheet and the document of the step before.
+        if find(r'^Photos$') and not find(r'^(Close|Create file)$'):
+            break
+        sh('input keyevent KEYCODE_BACK')
+        time.sleep(1.5)
+    tap(r'^Photos$')
+    time.sleep(4)
+    shot('5_photo_picker')
+    if find(r'robot-photo'):
+        pick(r'robot-photo', r'^(Create file|Max file size)$')
+    else:
+        say('photo picker:', [label(n) for n in nodes() if label(n)][:14])
+        tap(r'^(Photo|Media|Image)\b.*(taken|\d)', timeout=20)
+        tap(r'^(Add|Done|Select|Open)\b', timeout=10, optional=True)
+    tap(r'^Create file$', timeout=60)
+    texts = result('6_photo_result', 60)
+    if not limit_ok(texts, 100):
+        problems.append(f'photo: {texts[:14]}')
+
+
 def share_flow():
     rows = sh('content query --uri content://media/external/images/media --projection _id:_display_name')
     m = re.search(r'_id=(\d+), _display_name=robot-photo', rows)
@@ -211,31 +264,31 @@ def share_flow():
     sh('input keyevent KEYCODE_HOME')
     say(sh(f'am start -W -a android.intent.action.SEND -t image/jpeg --grant-read-uri-permission '
            f'--eu android.intent.extra.STREAM content://media/external/images/media/{m.group(1)} -n {ACT}').strip().splitlines()[:2])
-    end = time.time() + 40
+    end = time.time() + 30
     while time.time() < end and not find(r'^Create file$'):
-        time.sleep(2)
-    shot('5_shared')
-    hit = tap(r'^Create file$', timeout=5, optional=True)
-    end = time.time() + 60
-    while hit and time.time() < end and not find(r'^Save to device$'):
-        time.sleep(2)
-    shot('6_shared_result')
-    say('shared photo:', [label(n) for n in nodes() if label(n)][:14])
-    if not hit:
+        time.sleep(1)
+    shot('7_shared')
+    app_log()
+    if not tap(r'^Create file$', timeout=3, optional=True):
         problems.append('shared photo: the size sheet did not open')
+        return
+    texts = result('8_shared_result', 60)
+    if not limit_ok(texts, 100):
+        problems.append(f'shared photo: {texts[:14]}')
 
 
 def monkey(seed):
     start()
     t0 = time.time()
-    out = sh(f'monkey -p {PKG} -s {seed} --throttle 100 --pct-syskeys 2 --pct-appswitch 4 --pct-anyevent 0 -v {EVENTS}', timeout=1500)
+    # Trouble in other apps of a slow emulator must not end the run; ours is read from the system log.
+    out = sh(f'monkey -p {PKG} -s {seed} --ignore-crashes --ignore-timeouts --ignore-security-exceptions --throttle 100 --pct-syskeys 2 --pct-appswitch 4 --pct-anyevent 0 -v {EVENTS}', timeout=1500)
     done = re.search(r'Events injected: (\d+)', out)
     say(f'random taps, seed {seed}:', done.group(0) if done else out[-600:], f'in {time.time() - t0:.0f} s')
-    bad = [l for l in out.splitlines() if re.search(r'// CRASH|// NOT RESPONDING|aborted due to error', l)]
+    bad = [l for l in out.splitlines() if re.search(r'// CRASH|// NOT RESPONDING|aborted due to error', l) and (PKG in l or 'aborted' in l)]
     if bad or not done or int(done.group(1)) != EVENTS:
         problems.append(f'random taps, seed {seed}: {bad[:3]}')
         print(out[-5000:], flush=True)
-    shot(f'7_monkey_{seed}')
+    shot(f'9_monkey_{seed}')
 
 
 adb('logcat', '-b', 'all', '-c')
@@ -248,7 +301,7 @@ adb('push', 'robot-sample.pdf', '/sdcard/Download/robot-sample.pdf')
 sh('mkdir -p /sdcard/Pictures')
 adb('push', 'robot-photo.jpg', '/sdcard/Pictures/robot-photo.jpg')
 scan_files()
-for name, step in (('compress', lambda: compress_flow(size)), ('share', share_flow)):
+for name, step in (('compress', lambda: compress_flow(size)), ('photo', photo_flow), ('share', share_flow)):
     try:
         network(False)
         step()
