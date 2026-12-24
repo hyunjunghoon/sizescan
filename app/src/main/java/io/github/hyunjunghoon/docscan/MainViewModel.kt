@@ -165,6 +165,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Files shared from another app: PDFs become their own documents, images go into one new document. */
     fun importShared(uris: List<Uri>) {
         Log.i(TAG, "Shared files received: ${uris.size}")
+        // The result of an earlier file may still be open; the new file comes first.
+        if (_export.value is ExportUi.Done) _export.value = ExportUi.Hidden
         viewModelScope.launch {
             val resolver = getApplication<Application>().contentResolver
             val (pdfs, images) = withContext(Dispatchers.IO) {
