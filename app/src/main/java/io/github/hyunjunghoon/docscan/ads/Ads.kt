@@ -117,13 +117,18 @@ object Ads {
 
     /**
      * Google's own test devices (Play's pre-launch report, Firebase Test Lab) tap everything on the screen.
-     * No ads are requested there, so a robot can never click a real ad. Test Lab documents this setting.
+     * Test Lab documents this setting for telling them apart.
      */
     internal fun isTestLab(context: Context): Boolean =
         runCatching { Settings.System.getString(context.contentResolver, "firebase.test.lab") }.getOrNull() == "true"
 
+    /**
+     * The ad unit to ask for. Test devices get Google's demo unit: the same ads in the same places as on
+     * people's phones, but a robot's taps never count as clicks on real ones.
+     */
+    internal fun unit(context: Context, real: String, demo: String): String = if (isTestLab(context)) demo else real
+
     private fun start(context: Context) {
-        if (isTestLab(context)) return
         if (!started.compareAndSet(false, true)) return
         if (ageKnown.get()) {
             launch(context.applicationContext)
@@ -156,7 +161,7 @@ object Ads {
         loading = true
         InterstitialAd.load(
             context,
-            BuildConfig.AD_INTERSTITIAL_ID,
+            unit(context, BuildConfig.AD_INTERSTITIAL_ID, BuildConfig.AD_DEMO_INTERSTITIAL_ID),
             adRequest(),
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) {
@@ -203,7 +208,7 @@ fun BannerAd(modifier: Modifier = Modifier) {
     val adView = remember(widthDp) {
         AdView(context).apply {
             setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, widthDp))
-            adUnitId = BuildConfig.AD_BANNER_ID
+            adUnitId = Ads.unit(context, BuildConfig.AD_BANNER_ID, BuildConfig.AD_DEMO_BANNER_ID)
             loadAd(Ads.adRequest())
         }
     }
