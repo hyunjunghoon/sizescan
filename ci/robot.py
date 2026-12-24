@@ -19,9 +19,6 @@ EVENTS = int(sys.argv[3]) if len(sys.argv) > 3 else 3000
 os.makedirs(OUT, exist_ok=True)
 problems = []
 OLD = []
-# Seen in earlier versions too (docs/qa-log.md, 2026-12-24): reported, but not a reason to fail the run.
-KNOWN = {'Expected BringIntoViewRequester to not be used before parents are placed':
-         'Compose 1.8 crash when keyboard focus moves into a list that is not laid out yet'}
 
 
 def adb(*a, timeout=180, raw=False):
@@ -146,11 +143,6 @@ def crashed(stage):
     crash = adb('logcat', '-d', '-b', 'crash')
     log = crash + adb('logcat', '-d', '-b', 'events', '-s', 'am_crash', 'am_anr')
     hits = [l for l in log.splitlines() if PKG in l and re.search(r'Process: |>>> |am_crash|am_anr', l)]
-    known = next((why for text, why in KNOWN.items() if text in crash), None)
-    if hits and known and crash.count('FATAL EXCEPTION') == 1 and 'am_anr' not in log:
-        say('known issue in', stage + ':', known)
-        adb('logcat', '-b', 'all', '-c')
-        return True
     if hits:
         problems.append(f'{stage}: {[h[:160] for h in hits[:3]]}')
         say('CRASH/ANR in', stage)
