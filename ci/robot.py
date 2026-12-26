@@ -310,11 +310,18 @@ def close_in_background():
 
 def home():
     """Leaves the result, the size sheet, the document and the demo ad that may follow a finished file."""
-    for _ in range(10):
-        if find(r'^Photos$') and not find(r'^(Close|Create file)$'):
-            return
+    seen = []
+    for _ in range(16):
+        ns = nodes()
+        if find(r'^Photos$', ns) and not find(r'^(Close|Create file)$', ns):
+            break
+        ad = 'com.google.android.gms.ads.AdActivity' in ''.join(re.findall(r'mCurrentFocus=.*', sh('dumpsys window')))
+        seen.append('ad' if ad else next((label(n) for n in ns if label(n)), '-')[:24])
+        if ad:
+            time.sleep(3)  # A full-screen ad can be left only after some seconds.
         sh('input keyevent KEYCODE_BACK')
         time.sleep(2)
+    say('back to the home screen through', seen)
 
 
 def killed_flow():
