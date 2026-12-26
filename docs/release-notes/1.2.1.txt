@@ -190,3 +190,33 @@
 • 顯示縮小前後的大小。
 • 長時間開著 App 時，使用的記憶體更少。
 </zh-TW>
+<en-GB>
+• Compress PDF: text stays selectable whenever the size allows it. Only the pictures get smaller.
+• Sharper text at 100–200 KB, and cleaner photos at 20–50 KB.
+• See the size before and after.
+• Uses less memory when the app stays open for a long time.
+</en-GB>
+<en-AU>
+• Compress PDF: text stays selectable whenever the size allows it. Only the pictures get smaller.
+• Sharper text at 100–200 KB, and cleaner photos at 20–50 KB.
+• See the size before and after.
+• Uses less memory when the app stays open for a long time.
+</en-AU>
+<en-CA>
+• Compress PDF: text stays selectable whenever the size allows it. Only the pictures get smaller.
+• Sharper text at 100–200 KB, and cleaner photos at 20–50 KB.
+• See the size before and after.
+• Uses less memory when the app stays open for a long time.
+</en-CA>
+<en-SG>
+• Compress PDF: text stays selectable whenever the size allows it. Only the pictures get smaller.
+• Sharper text at 100–200 KB, and cleaner photos at 20–50 KB.
+• See the size before and after.
+• Uses less memory when the app stays open for a long time.
+</en-SG>
+<en-ZA>
+• Compress PDF: text stays selectable whenever the size allows it. Only the pictures get smaller.
+• Sharper text at 100–200 KB, and cleaner photos at 20–50 KB.
+• See the size before and after.
+• Uses less memory when the app stays open for a long time.
+</en-ZA>

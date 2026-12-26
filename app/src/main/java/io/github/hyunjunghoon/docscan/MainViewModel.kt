@@ -3,6 +3,7 @@ package io.github.hyunjunghoon.docscan
 import android.app.Application
 import android.content.Context
 import android.net.Uri
+import android.os.Bundle
 import android.util.Log
 import android.provider.OpenableColumns
 import android.provider.DocumentsContract
@@ -14,6 +15,7 @@ import io.github.hyunjunghoon.docscan.data.DocRepository
 import io.github.hyunjunghoon.docscan.data.ExportFormat
 import io.github.hyunjunghoon.docscan.data.ExportResult
 import io.github.hyunjunghoon.docscan.data.Exporter
+import io.github.hyunjunghoon.docscan.data.PdfOutcome
 import io.github.hyunjunghoon.docscan.data.PdfPages
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -35,7 +37,43 @@ import java.util.Locale
 sealed interface ExportUi {
     data object Hidden : ExportUi
     data class Running(val done: Int, val total: Int) : ExportUi
-    data class Done(val result: ExportResult, val showAd: Boolean) : ExportUi
+    data class Done(val result: ExportResult, val showAd: Boolean) : ExportUi {
+        /** Paths and numbers only: the files themselves stay in the cache folder. */
+        fun toBundle(): Bundle = Bundle().apply {
+            putStringArrayList("files", result.files.mapTo(ArrayList()) { it.path })
+            putString("format", result.format.name)
+            putLong("total", result.totalBytes)
+            putBoolean("reached", result.reached)
+            result.limitBytes?.let { putLong("limit", it) }
+            result.minBytes?.let { putLong("min", it) }
+            result.beforeBytes?.let { putLong("before", it) }
+            putString("outcome", result.outcome?.name)
+            putBoolean("ad", showAd)
+        }
+
+        companion object {
+            /** Null when a file is gone: Android empties the cache folder when storage runs low. */
+            fun from(b: Bundle): Done? {
+                fun long(key: String) = if (b.containsKey(key)) b.getLong(key) else null
+                val files = b.getStringArrayList("files").orEmpty().map(::File)
+                val format = ExportFormat.entries.firstOrNull { it.name == b.getString("format") }
+                if (format == null || files.isEmpty() || files.any { it.length() == 0L }) return null
+                return Done(
+                    ExportResult(
+                        files = files,
+                        totalBytes = b.getLong("total"),
+                        limitBytes = long("limit"),
+                        reached = b.getBoolean("reached"),
+                        format = format,
+                        minBytes = long("min"),
+                        beforeBytes = long("before"),
+                        outcome = PdfOutcome.entries.firstOrNull { it.name == b.getString("outcome") },
+                    ),
+                    showAd = b.getBoolean("ad"),
+                )
+            }
+        }
+    }
 }
 
 /** Snackbar text: a string resource plus already-formatted arguments. */
@@ -105,8 +143,28 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val pdfMinKb: Int?
         get() = lastMinKb?.takeIf { lastFormat == ExportFormat.PDF && lastLimitKb != null }
 
+    private var restored = false
+
     init {
         refresh()
+    }
+
+    /**
+     * What the screen shows, for when Android closes the app behind another one, such as the system's "save as"
+     * screen. Without it a finished file could not be saved any more and had to be made again.
+     */
+    fun state(): Bundle = Bundle().apply {
+        putString(STATE_DOC, _openDocId.value)
+        (_export.value as? ExportUi.Done)?.let { putBundle(STATE_RESULT, it.toBundle()) }
+    }
+
+    /** Called whenever the screen is made. Only the first time counts: after a rotation this object knows better. */
+    fun restore(state: Bundle?) {
+        if (restored) return
+        restored = true
+        if (state == null) return
+        _openDocId.value = state.getString(STATE_DOC)
+        state.getBundle(STATE_RESULT)?.let(ExportUi.Done::from)?.let { _export.value = it }
     }
 
     private fun refresh() {
@@ -267,7 +325,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun saveTo(uri: Uri) = save {
         val file = (export.value as? ExportUi.Done)?.result?.files?.singleOrNull()
         if (file == null) {
-            // Result lost (e.g. process death while the picker was open): remove the empty file.
+            // The finished file is gone (see ExportUi.Done.from): remove the empty one the picker made.
             runCatching { DocumentsContract.deleteDocument(resolver(), uri) }
             return@save null
         }
@@ -358,6 +416,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         /** Most upload forms that limit PDFs ask for this. */
         private const val DEFAULT_PDF_KB = 200
         internal const val DEFAULT_PHOTO_KB = 100
+        private const val STATE_DOC = "doc"
+        private const val STATE_RESULT = "result"
         private const val KEY_THEME = "theme"
         private const val KEY_HELP_SEEN = "help_seen"
     }
