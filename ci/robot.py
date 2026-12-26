@@ -309,12 +309,12 @@ def close_in_background():
 
 
 def home():
-    """Leaves the result, the size sheet and the document of the step before."""
-    for _ in range(4):
+    """Leaves the result, the size sheet, the document and the demo ad that may follow a finished file."""
+    for _ in range(10):
         if find(r'^Photos$') and not find(r'^(Close|Create file)$'):
-            break
+            return
         sh('input keyevent KEYCODE_BACK')
-        time.sleep(1.5)
+        time.sleep(2)
 
 
 def killed_flow():
