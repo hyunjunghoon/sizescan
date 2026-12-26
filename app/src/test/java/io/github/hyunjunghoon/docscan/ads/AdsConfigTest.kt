@@ -52,6 +52,28 @@ class AdsConfigTest {
         }
     }
 
+    /** Google: a loaded ad expires after an hour. It is replaced a little earlier and handed out only once. */
+    @Test
+    fun fullScreenAdIsReplacedWhenItIsTooOld() {
+        var now = 1_000L
+        val ads = FreshAd<String> { now }
+        assertNull(ads.peek())
+        assertFalse("nothing loaded yet", ads.tooOld)
+
+        ads.put("first")
+        now += FreshAd.MAX_AGE_MS - 1
+        assertEquals("first", ads.peek())
+        now += 1
+        assertTrue(ads.tooOld)
+        assertNull(ads.take())
+        assertFalse("already dropped", ads.tooOld)
+
+        ads.put("second")
+        assertEquals("second", ads.take())
+        assertNull("shown once", ads.take())
+        assertTrue(FreshAd.MAX_AGE_MS < 60 * 60_000L)
+    }
+
     /** Robots of the pre-launch report get Google's demo ads; people's phones are not affected. */
     @Test
     fun googleTestDevicesGetDemoAds() {

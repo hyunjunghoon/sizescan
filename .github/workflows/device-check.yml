@@ -40,7 +40,11 @@ jobs:
           arch: x86_64
           ram-size: ${{ matrix.ram }}
           disable-animations: true
+          # Google Play services update themselves right after the emulator starts, and Android closes every app that
+          # uses them when they restart (seen on 12/24 and 12/26). So build first, then wait until they stay up.
           script: |
+            ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest
+            for i in $(seq 1 12); do a=$(adb shell pidof com.google.android.gms.persistent); sleep 15; [ $i -ge 4 ] && [ -n "$a" ] && [ "$a" = "$(adb shell pidof com.google.android.gms.persistent)" ] && break; done; echo "Play services process $a after $i rounds"
             adb logcat -c || true
             ./gradlew --no-daemon connectedDebugAndroidTest || (adb logcat -d | grep -E 'AndroidRuntime|docscan|sizescan|SizeScan|TestRunner|ActivityTaskManager|Exception' | tail -300; exit 1)
             adb logcat -d -s SizeScan | tail -80

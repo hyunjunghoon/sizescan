@@ -27,6 +27,7 @@ class MainActivity : ComponentActivity() {
         // Ask Play for the age range once per app start; it only changes ad settings.
         AgeSignals.request(this) { band -> Ads.onAgeBand(band) }
         Ads.gatherConsent(this)
+        vm.restore(savedInstanceState?.getBundle(STATE))
         // Only on a fresh start: after rotation or process death the files were already imported.
         if (savedInstanceState == null) importShared(intent)
         setContent {
@@ -40,6 +41,16 @@ class MainActivity : ComponentActivity() {
             }
             AppTheme(mode = mode) { AppRoot(vm) }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        Ads.onScreen(this)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBundle(STATE, vm.state())
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -59,5 +70,9 @@ class MainActivity : ComponentActivity() {
             vm.openDoc(null)
             vm.importShared(uris)
         }
+    }
+
+    private companion object {
+        const val STATE = "screen"
     }
 }

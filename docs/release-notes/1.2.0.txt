@@ -158,3 +158,28 @@
 • 100–200 KB 的文字更清晰，20–50 KB 的照片更乾淨。
 • 顯示縮小前後的大小。
 </zh-TW>
+<en-GB>
+• Compress PDF: text stays selectable whenever the size allows it. Only the pictures get smaller.
+• Sharper text at 100–200 KB, and cleaner photos at 20–50 KB.
+• See the size before and after.
+</en-GB>
+<en-AU>
+• Compress PDF: text stays selectable whenever the size allows it. Only the pictures get smaller.
+• Sharper text at 100–200 KB, and cleaner photos at 20–50 KB.
+• See the size before and after.
+</en-AU>
+<en-CA>
+• Compress PDF: text stays selectable whenever the size allows it. Only the pictures get smaller.
+• Sharper text at 100–200 KB, and cleaner photos at 20–50 KB.
+• See the size before and after.
+</en-CA>
+<en-SG>
+• Compress PDF: text stays selectable whenever the size allows it. Only the pictures get smaller.
+• Sharper text at 100–200 KB, and cleaner photos at 20–50 KB.
+• See the size before and after.
+</en-SG>
+<en-ZA>
+• Compress PDF: text stays selectable whenever the size allows it. Only the pictures get smaller.
+• Sharper text at 100–200 KB, and cleaner photos at 20–50 KB.
+• See the size before and after.
+</en-ZA>

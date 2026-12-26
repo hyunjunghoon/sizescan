@@ -57,7 +57,7 @@ object Ads {
     private val _privacyRequired = MutableStateFlow(false)
     val privacyOptionsRequired: StateFlow<Boolean> = _privacyRequired
 
-    private var interstitial: InterstitialAd? = null
+    private val interstitial = FreshAd<InterstitialAd>()
     private var loading = false
     private var lastShownAt = 0L
 
@@ -159,7 +159,7 @@ object Ads {
     }
 
     private fun preloadInterstitial(context: Context) {
-        if (!_ready.value || interstitial != null || loading) return
+        if (!_ready.value || loading || interstitial.peek() != null) return
         loading = true
         InterstitialAd.load(
             context,
@@ -167,7 +167,7 @@ object Ads {
             adRequest(),
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) {
-                    interstitial = ad
+                    interstitial.put(ad)
                     loading = false
                 }
 
@@ -178,16 +178,20 @@ object Ads {
         )
     }
 
+    /** The app is on the screen again: a full-screen ad that grew too old meanwhile makes way for a new one. */
+    fun onScreen(context: Context) {
+        if (interstitial.tooOld) preloadInterstitial(context.applicationContext)
+    }
+
     /** Shows an interstitial if one is loaded and the frequency cap allows it. */
     fun maybeShowInterstitial(activity: Activity) {
         val app = activity.applicationContext // The callback below outlives the screen, so it must not hold it.
-        val ad = interstitial
-        val now = SystemClock.elapsedRealtime()
-        if (ad == null || (lastShownAt != 0L && now - lastShownAt < MIN_INTERSTITIAL_GAP_MS)) {
+        val capped = lastShownAt != 0L && SystemClock.elapsedRealtime() - lastShownAt < MIN_INTERSTITIAL_GAP_MS
+        val ad = if (capped) null else interstitial.take()
+        if (ad == null) {
             preloadInterstitial(app)
             return
         }
-        interstitial = null
         ad.fullScreenContentCallback = object : FullScreenContentCallback() {
             override fun onAdDismissedFullScreenContent() {
                 lastShownAt = SystemClock.elapsedRealtime()
@@ -199,6 +203,35 @@ object Ads {
             }
         }
         ad.show(activity)
+    }
+}
+
+/**
+ * Keeps a loaded full-screen ad until it is shown or too old. Google: ads expire an hour after loading. An older one
+ * may not open or not be paid for, so it is replaced a little earlier. Where and how often ads show stays the same.
+ */
+internal class FreshAd<T : Any>(private val now: () -> Long = SystemClock::elapsedRealtime) {
+    private var ad: T? = null
+    private var loadedAt = 0L
+
+    val tooOld: Boolean get() = ad != null && now() - loadedAt >= MAX_AGE_MS
+
+    fun put(ad: T) {
+        this.ad = ad
+        loadedAt = now()
+    }
+
+    /** The ad, if it can still be shown. */
+    fun peek(): T? {
+        if (tooOld) ad = null
+        return ad
+    }
+
+    /** The same, and it won't be handed out again. */
+    fun take(): T? = peek().also { ad = null }
+
+    companion object {
+        const val MAX_AGE_MS = 55 * 60_000L
     }
 }
 

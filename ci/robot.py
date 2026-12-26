@@ -1,7 +1,8 @@
 """Drives the store build from outside, like Play's pre-launch robot: no test code inside the app.
 
 1. Offline: "Compress PDF", pick a file in the system picker, "Create file", "Save to device", then check the saved PDF.
-2. Offline: a PDF shared into the app, one photo picked with "Photos", and the app opened again and again.
+2. Offline: Android closes the app behind the "save as" and file screens, a PDF is shared into the app, one photo is
+   picked with "Photos", and the app is opened again and again.
 3. Online with Google's demo ads: random taps.
 Fails on a crash, an "app not responding" or a wrong result. Needs adb, pypdf and pillow.
 """
@@ -14,7 +15,7 @@ PKG = 'com.tallowbird.sizescan'
 ACT = f'{PKG}/io.github.hyunjunghoon.docscan.MainActivity'
 OUT = 'robot-out'
 API = int(sys.argv[1])
-SEEDS = [int(s) for s in (sys.argv[2] if len(sys.argv) > 2 else '11,22,33').split(',')]
+SEEDS = [int(s) for s in (sys.argv[2] if len(sys.argv) > 2 else '11,22,33').split(',') if s.strip()]
 EVENTS = int(sys.argv[3]) if len(sys.argv) > 3 else 3000
 os.makedirs(OUT, exist_ok=True)
 problems = []
@@ -296,6 +297,67 @@ def compress_flow(size):
         problems.append(f'wrong file: {n} bytes, {len(r.pages)} pages, same text {same}')
 
 
+def close_in_background():
+    """What Android does to an app behind another one when a phone runs short of memory."""
+    pid = sh(f'pidof {PKG}').strip()
+    sh(f'am kill {PKG}')
+    time.sleep(2)
+    if sh(f'pidof {PKG}').strip() == pid:
+        sh(f'su 0 kill -9 {pid}')
+        time.sleep(2)
+    say(f'app closed behind the picker: process {pid} -> {sh(f"pidof {PKG}").strip() or "none"}')
+
+
+def home():
+    """Leaves the result, the size sheet, the document and the demo ad that may follow a finished file."""
+    seen = []
+    for _ in range(16):
+        ns = nodes()
+        if find(r'^Photos$', ns) and not find(r'^(Close|Create file)$', ns):
+            break
+        ad = 'com.google.android.gms.ads.AdActivity' in ''.join(re.findall(r'mCurrentFocus=.*', sh('dumpsys window')))
+        seen.append('ad' if ad else next((label(n) for n in ns if label(n)), '-')[:24])
+        if ad:
+            time.sleep(3)  # A full-screen ad can be left only after some seconds.
+        sh('input keyevent KEYCODE_BACK')
+        time.sleep(2)
+    say('back to the home screen through', seen)
+
+
+def killed_flow():
+    """Runs right after compress_flow: Android closes the app while a system screen is in front. Nothing may get lost."""
+    listing = lambda: {f.strip() for f in sh('ls /sdcard/Download').split('\n') if f.strip()}
+    before = listing()
+    tap(r'^Save to device$')
+    time.sleep(2)
+    close_in_background()
+    tap(r'^SAVE$')
+    time.sleep(6)
+    shot('4b_saved_after_close')
+    new = sorted(listing() - before)
+    say('closed while saving: new files', new, 'on screen:', [label(n) for n in nodes() if label(n)][:14])
+    if not new:
+        problems.append('closed while saving: the finished file was lost')
+    else:
+        adb('pull', f'/sdcard/Download/{new[0]}', 'saved2.pdf')
+        if open('saved2.pdf', 'rb').read() != open('saved.pdf', 'rb').read():
+            problems.append(f'closed while saving: a different file, {os.path.getsize("saved2.pdf")} bytes')
+    start()
+    home()
+    tap(r'^Compress PDF$')
+    time.sleep(3)
+    if not find(r'robot-sample'):
+        tap(r'^Show roots$', timeout=10, optional=True)
+        tap(r'^Downloads?$', timeout=10, optional=True)
+    close_in_background()
+    pick(r'^robot-sample.pdf$', r'^(Create file|Max file size)$')
+    if tap(r'^Create file$', timeout=60, optional=True):
+        result('4c_picked_after_close')
+    else:
+        shot('4c_picked_after_close')
+        problems.append(f'closed while picking a PDF: it did not open, on screen {[label(n) for n in nodes() if label(n)][:14]}')
+
+
 def within_limit(texts):
     """True for a result line such as "1 file · 192 KB (limit 200 KB)" that keeps its limit."""
     m = next((re.search(r'([\d.]+) KB \(limit (\d+) KB\)', t) for t in texts if '(limit' in t), None)
@@ -304,11 +366,7 @@ def within_limit(texts):
 
 def photo_flow():
     start()
-    for _ in range(4):  # Leave the result, the sheet and the document of the step before.
-        if find(r'^Photos$') and not find(r'^(Close|Create file)$'):
-            break
-        sh('input keyevent KEYCODE_BACK')
-        time.sleep(1.5)
+    home()
     tap(r'^Photos$')
     time.sleep(4)
     shot('7_photo_picker')
@@ -416,7 +474,7 @@ adb('push', 'robot-photo.jpg', '/sdcard/Pictures/robot-photo.jpg')
 if API < 33:  # Pickers before Android 13 may open in Downloads.
     adb('push', 'robot-photo.jpg', '/sdcard/Download/robot-photo.jpg')
 scan_files()
-for name, step in (('compress', lambda: compress_flow(size)), ('share', share_flow), ('photo', photo_flow), ('reopen', reopen_flow)):
+for name, step in (('compress', lambda: compress_flow(size)), ('closed', killed_flow), ('share', share_flow), ('photo', photo_flow), ('reopen', reopen_flow)):
     if OLD:
         continue
     try:
