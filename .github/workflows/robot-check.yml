@@ -13,6 +13,10 @@ on:
         description: Android versions (API levels) to run on
         type: string
         default: '[26, 30, 34, 36]'
+      seeds:
+        description: Seeds of the random-tap rounds, a single comma for none
+        type: string
+        default: '11,22,33'
   push:
     branches: [robot-check, 'robot-check-*']
 
@@ -77,7 +81,7 @@ jobs:
           disable-animations: true
           script: |
             adb install -r robot.apk
-            HEAP=${{ inputs.heap && '1' || '' }} python3 ci/robot.py ${{ matrix.api }} ${{ inputs.heap && '11,22,33,44' || '11,22,33' }}
+            HEAP=${{ inputs.heap && '1' || '' }} python3 ci/robot.py ${{ matrix.api }} '${{ inputs.heap && '11,22,33,44' || inputs.seeds || '11,22,33' }}'
       - name: What stays in memory
         if: always()
         run: |
