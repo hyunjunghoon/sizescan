@@ -17,6 +17,7 @@ import io.github.hyunjunghoon.docscan.data.ExportFormat
 import io.github.hyunjunghoon.docscan.data.ExportResult
 import io.github.hyunjunghoon.docscan.data.PdfOutcome
 import io.github.hyunjunghoon.docscan.data.ThumbCache
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -34,6 +35,9 @@ open class StoreFramesTest {
     val compose = createComposeRule()
 
     protected open val prefix = ""
+
+    /** Names of the sample documents: application form, rental contract, receipts, signature. */
+    protected open val names = listOf("Application form", "Rental contract", "Receipts March", "Signature")
     private val context: Context get() = ApplicationProvider.getApplicationContext()
     private val dir by lazy { File(context.cacheDir, "frames").apply { mkdirs() } }
 
@@ -117,8 +121,8 @@ open class StoreFramesTest {
     private val blue = Color.rgb(26, 86, 196)
     private val green = Color.rgb(24, 122, 84)
 
-    private fun application() = Doc("1", "Application form", NOW, listOf(
-        form("a1.jpg", "Application form", blue, listOf("Full name" to "Maya Fernandez", "Date of birth" to "14 March 1999", "Address" to "12 Garden Street", "Phone" to "555 0142", "Course applied for" to "Civil engineering, first year", "Reference number" to "AF-2026-00817")),
+    private fun application() = Doc("1", names[0], NOW, listOf(
+        form("a1.jpg", names[0], blue, listOf("Full name" to "Maya Fernandez", "Date of birth" to "14 March 1999", "Address" to "12 Garden Street", "Phone" to "555 0142", "Course applied for" to "Civil engineering, first year", "Reference number" to "AF-2026-00817")),
         sheet("a2.jpg", "Education and experience", blue, 2, table = true),
         sheet("a3.jpg", "Photos of the project", blue, 3, table = false),
         sheet("a4.jpg", "Statement", blue, 4, table = true),
@@ -126,14 +130,14 @@ open class StoreFramesTest {
         sheet("a6.jpg", "Checklist", blue, 6, table = true),
     ))
 
-    private fun contract() = Doc("2", "Rental contract", NOW - DAY, listOf(
+    private fun contract() = Doc("2", names[1], NOW - DAY, listOf(
         sheet("b1.jpg", "Rental contract", green, 1, table = true), sheet("b2.jpg", "House rules", green, 2, table = false),
         sheet("b3.jpg", "Inventory", green, 3, table = true),
     ))
 
-    private fun receipts() = Doc("3", "Receipts March", NOW - 4 * DAY, listOf(sheet("c1.jpg", "Receipt 0312", Color.rgb(168, 84, 20), 1, table = true)))
+    private fun receipts() = Doc("3", names[2], NOW - 4 * DAY, listOf(sheet("c1.jpg", "Receipt 0312", Color.rgb(168, 84, 20), 1, table = true)))
 
-    private fun signature() = Doc("4", "Signature", NOW - 5 * DAY, listOf(save("s1.jpg", 1200, 900) {
+    private fun signature() = Doc("4", names[3], NOW - 5 * DAY, listOf(save("s1.jpg", 1200, 900) {
         drawColor(Color.rgb(244, 243, 239)); ink(180f, 430f, 820f, 16f); drawLine(200f, 640f, 1010f, 620f, Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = 7f; color = Color.rgb(28, 42, 120) })
     }))
 
@@ -167,7 +171,10 @@ open class StoreFramesTest {
     }
 
     @Test
-    fun homeEmpty() = shot("n3_home_empty") { AppTheme(dynamic = false) { HomeScreen(emptyList(), false, SnackbarHostState(), false, {}, {}, {}, {}, {}) } }
+    fun homeEmpty() {
+        assumeTrue(prefix.isEmpty())
+        shot("n3_home_empty") { AppTheme(dynamic = false) { HomeScreen(emptyList(), false, SnackbarHostState(), false, {}, {}, {}, {}, {}) } }
+    }
 
     @Test
     fun signature20() {
@@ -184,6 +191,7 @@ open class StoreFramesTest {
 
     @Test
     fun document() {
+        assumeTrue(prefix.isEmpty())
         val d = ready(application())[0]
         shot("n6_document") { AppTheme(dynamic = false) { DocScreen(d, SnackbarHostState(), {}, {}, {}, {}, {}, {}, {}) } }
     }
@@ -196,6 +204,7 @@ open class StoreFramesTest {
 
     @Test
     fun pictures() {
+        assumeTrue(prefix.isEmpty())
         val d = ready(application())[0]
         val r = ExportResult(listOf(File("Application form.pdf")), 49_200, 50_000, true, ExportFormat.PDF, null, BEFORE, PdfOutcome.PICTURES)
         shot("q_result_pictures") { AppTheme(dynamic = false) { DocScreen(d, SnackbarHostState(), {}, {}, {}, {}, {}, {}, {}); ExportResultDialog(r, {}, {}, {}, onOpen = {}) } }
@@ -214,15 +223,171 @@ open class StoreFramesTest {
     }
 }
 
-/** The same screens on a small phone in languages with long words or right-to-left text, for a look at the layout. */
-@Config(sdk = [35], qualifiers = "ar-w360dp-h640dp-xhdpi")
-class StoreFramesArTest : StoreFramesTest() { override val prefix = "ar_" }
+/** The same screens in the languages of the app, for the localized store listings. */
+@Config(sdk = [35], qualifiers = "hi-w400dp-h780dp-xxhdpi")
+class StoreFramesHiTest : StoreFramesTest() {
+    override val prefix = "hi_"
+    override val names = listOf("आवेदन पत्र", "किराया अनुबंध", "मार्च की रसीदें", "हस्ताक्षर")
+}
 
-@Config(sdk = [35], qualifiers = "de-w320dp-h568dp-xhdpi")
-class StoreFramesDeTest : StoreFramesTest() { override val prefix = "de_" }
+@Config(sdk = [35], qualifiers = "in-w400dp-h780dp-xxhdpi")
+class StoreFramesInTest : StoreFramesTest() {
+    override val prefix = "in_"
+    override val names = listOf("Formulir pendaftaran", "Kontrak sewa", "Struk Maret", "Tanda tangan")
+}
 
-@Config(sdk = [35], qualifiers = "ta-w360dp-h640dp-xhdpi")
-class StoreFramesTaTest : StoreFramesTest() { override val prefix = "ta_" }
+@Config(sdk = [35], qualifiers = "ko-w400dp-h780dp-xxhdpi")
+class StoreFramesKoTest : StoreFramesTest() {
+    override val prefix = "ko_"
+    override val names = listOf("지원서", "임대 계약서", "3월 영수증", "서명")
+}
 
-@Config(sdk = [35], qualifiers = "ko-w360dp-h740dp-xhdpi")
-class StoreFramesKoTest : StoreFramesTest() { override val prefix = "ko_" }
+@Config(sdk = [35], qualifiers = "ja-w400dp-h780dp-xxhdpi")
+class StoreFramesJaTest : StoreFramesTest() {
+    override val prefix = "ja_"
+    override val names = listOf("申請書", "賃貸契約書", "3月の領収書", "署名")
+}
+
+@Config(sdk = [35], qualifiers = "es-w400dp-h780dp-xxhdpi")
+class StoreFramesEsTest : StoreFramesTest() {
+    override val prefix = "es_"
+    override val names = listOf("Solicitud", "Contrato de alquiler", "Recibos de marzo", "Firma")
+}
+
+@Config(sdk = [35], qualifiers = "pt-rBR-w400dp-h780dp-xxhdpi")
+class StoreFramesPtTest : StoreFramesTest() {
+    override val prefix = "pt_"
+    override val names = listOf("Formulário de inscrição", "Contrato de aluguel", "Recibos de março", "Assinatura")
+}
+
+@Config(sdk = [35], qualifiers = "de-w400dp-h780dp-xxhdpi")
+class StoreFramesDeTest : StoreFramesTest() {
+    override val prefix = "de_"
+    override val names = listOf("Antragsformular", "Mietvertrag", "Belege März", "Unterschrift")
+}
+
+@Config(sdk = [35], qualifiers = "fr-w400dp-h780dp-xxhdpi")
+class StoreFramesFrTest : StoreFramesTest() {
+    override val prefix = "fr_"
+    override val names = listOf("Formulaire de demande", "Contrat de location", "Reçus de mars", "Signature")
+}
+
+@Config(sdk = [35], qualifiers = "zh-rTW-w400dp-h780dp-xxhdpi")
+class StoreFramesTwTest : StoreFramesTest() {
+    override val prefix = "tw_"
+    override val names = listOf("申請表", "租賃契約", "3 月收據", "簽名")
+}
+
+@Config(sdk = [35], qualifiers = "tr-w400dp-h780dp-xxhdpi")
+class StoreFramesTrTest : StoreFramesTest() {
+    override val prefix = "tr_"
+    override val names = listOf("Başvuru formu", "Kira sözleşmesi", "Mart fişleri", "İmza")
+}
+
+@Config(sdk = [35], qualifiers = "vi-w400dp-h780dp-xxhdpi")
+class StoreFramesViTest : StoreFramesTest() {
+    override val prefix = "vi_"
+    override val names = listOf("Đơn đăng ký", "Hợp đồng thuê nhà", "Biên lai tháng 3", "Chữ ký")
+}
+
+@Config(sdk = [35], qualifiers = "th-w400dp-h780dp-xxhdpi")
+class StoreFramesThTest : StoreFramesTest() {
+    override val prefix = "th_"
+    override val names = listOf("แบบฟอร์มใบสมัคร", "สัญญาเช่า", "ใบเสร็จเดือนมีนาคม", "ลายเซ็น")
+}
+
+@Config(sdk = [35], qualifiers = "it-w400dp-h780dp-xxhdpi")
+class StoreFramesItTest : StoreFramesTest() {
+    override val prefix = "it_"
+    override val names = listOf("Modulo di domanda", "Contratto di affitto", "Ricevute di marzo", "Firma")
+}
+
+@Config(sdk = [35], qualifiers = "pl-w400dp-h780dp-xxhdpi")
+class StoreFramesPlTest : StoreFramesTest() {
+    override val prefix = "pl_"
+    override val names = listOf("Formularz wniosku", "Umowa najmu", "Paragony z marca", "Podpis")
+}
+
+@Config(sdk = [35], qualifiers = "ru-w400dp-h780dp-xxhdpi")
+class StoreFramesRuTest : StoreFramesTest() {
+    override val prefix = "ru_"
+    override val names = listOf("Заявление", "Договор аренды", "Чеки за март", "Подпись")
+}
+
+@Config(sdk = [35], qualifiers = "ar-w400dp-h780dp-xxhdpi")
+class StoreFramesArTest : StoreFramesTest() {
+    override val prefix = "ar_"
+    override val names = listOf("نموذج الطلب", "عقد الإيجار", "إيصالات مارس", "التوقيع")
+}
+
+@Config(sdk = [35], qualifiers = "fa-w400dp-h780dp-xxhdpi")
+class StoreFramesFaTest : StoreFramesTest() {
+    override val prefix = "fa_"
+    override val names = listOf("فرم درخواست", "قرارداد اجاره", "رسیدهای مارس", "امضا")
+}
+
+@Config(sdk = [35], qualifiers = "ur-w400dp-h780dp-xxhdpi")
+class StoreFramesUrTest : StoreFramesTest() {
+    override val prefix = "ur_"
+    override val names = listOf("درخواست فارم", "کرایہ نامہ", "مارچ کی رسیدیں", "دستخط")
+}
+
+@Config(sdk = [35], qualifiers = "bn-w400dp-h780dp-xxhdpi")
+class StoreFramesBnTest : StoreFramesTest() {
+    override val prefix = "bn_"
+    override val names = listOf("আবেদনপত্র", "ভাড়ার চুক্তি", "মার্চের রসিদ", "স্বাক্ষর")
+}
+
+@Config(sdk = [35], qualifiers = "ne-w400dp-h780dp-xxhdpi")
+class StoreFramesNeTest : StoreFramesTest() {
+    override val prefix = "ne_"
+    override val names = listOf("आवेदन फारम", "भाडा सम्झौता", "मार्चका रसिद", "हस्ताक्षर")
+}
+
+@Config(sdk = [35], qualifiers = "ms-w400dp-h780dp-xxhdpi")
+class StoreFramesMsTest : StoreFramesTest() {
+    override val prefix = "ms_"
+    override val names = listOf("Borang permohonan", "Kontrak sewa", "Resit Mac", "Tandatangan")
+}
+
+@Config(sdk = [35], qualifiers = "sw-w400dp-h780dp-xxhdpi")
+class StoreFramesSwTest : StoreFramesTest() {
+    override val prefix = "sw_"
+    override val names = listOf("Fomu ya maombi", "Mkataba wa kupanga", "Risiti za Machi", "Sahihi")
+}
+
+@Config(sdk = [35], qualifiers = "ta-w400dp-h780dp-xxhdpi")
+class StoreFramesTaTest : StoreFramesTest() {
+    override val prefix = "ta_"
+    override val names = listOf("விண்ணப்பப் படிவம்", "வாடகை ஒப்பந்தம்", "மார்ச் ரசீதுகள்", "கையொப்பம்")
+}
+
+@Config(sdk = [35], qualifiers = "te-w400dp-h780dp-xxhdpi")
+class StoreFramesTeTest : StoreFramesTest() {
+    override val prefix = "te_"
+    override val names = listOf("దరఖాస్తు ఫారం", "అద్దె ఒప్పందం", "మార్చి రసీదులు", "సంతకం")
+}
+
+@Config(sdk = [35], qualifiers = "mr-w400dp-h780dp-xxhdpi")
+class StoreFramesMrTest : StoreFramesTest() {
+    override val prefix = "mr_"
+    override val names = listOf("अर्ज", "भाडे करार", "मार्चच्या पावत्या", "स्वाक्षरी")
+}
+
+@Config(sdk = [35], qualifiers = "kn-w400dp-h780dp-xxhdpi")
+class StoreFramesKnTest : StoreFramesTest() {
+    override val prefix = "kn_"
+    override val names = listOf("ಅರ್ಜಿ ನಮೂನೆ", "ಬಾಡಿಗೆ ಒಪ್ಪಂದ", "ಮಾರ್ಚ್ ರಸೀದಿಗಳು", "ಸಹಿ")
+}
+
+@Config(sdk = [35], qualifiers = "ml-w400dp-h780dp-xxhdpi")
+class StoreFramesMlTest : StoreFramesTest() {
+    override val prefix = "ml_"
+    override val names = listOf("അപേക്ഷാ ഫോം", "വാടക കരാർ", "മാർച്ച് രസീതുകൾ", "ഒപ്പ്")
+}
+
+@Config(sdk = [35], qualifiers = "gu-w400dp-h780dp-xxhdpi")
+class StoreFramesGuTest : StoreFramesTest() {
+    override val prefix = "gu_"
+    override val names = listOf("અરજી ફોર્મ", "ભાડા કરાર", "માર્ચની રસીદો", "સહી")
+}
